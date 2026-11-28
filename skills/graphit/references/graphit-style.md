@@ -1,6 +1,6 @@
 # Graphit Visual Style
 
-Consult when authoring the dashboard HTML. This is the design system: principles, the Graphit aesthetic, typography, the color-token system, and layout CSS. Data wiring (resolve, entity wrapping, the first-paint loading overlay) lives in `runtime.md`; per-chart implementations live in `chart-patterns.md`.
+Consult when authoring the dashboard HTML. This is the design system: principles, the Graphit aesthetic, typography, the color-token system, and layout CSS. Data wiring (resolve, entity wrapping, the first-paint loading overlay) lives in `runtime.md`.
 
 ## Design Principles
 
@@ -69,6 +69,10 @@ Use the system font stack everywhere: `-apple-system, BlinkMacSystemFont, 'Segoe
 | Badges / deltas | 12px | 700 | contextual | Change indicators |
 | Chart axis labels | 11px | 400 | `var(--graphit-fg-subtle)` | Axis ticks |
 
+## Editable Text
+
+Mark a headline, narrative or caption users may retype as a text entity: `<h2 data-graphit-id="headline" data-graphit-role="text" data-graphit-label="Headline">Paid search leads growth</h2>`. Plain text, no surrounding whitespace or query attributes, never written by JavaScript; figures stay in resolved entities. Edit with `dashboard set-text`.
+
 ## Layout Patterns
 
 ### Page Structure
@@ -91,7 +95,7 @@ Use the system font stack everywhere: `-apple-system, BlinkMacSystemFont, 'Segoe
 </style>
 ```
 
-Also add the first-paint loading-overlay CSS (the `gh-loading` family) to the page `<style>` and wrap every resolve target with it. That overlay is the SDK contract - the canonical CSS and rules are in `runtime.md`.
+Also add the first-paint loading-overlay CSS to the page `<style>`: see Loading state below.
 
 ### Dashboard Composition (top to bottom)
 1. **Title row** - dashboard name, optional subtitle with date range

@@ -36,7 +36,7 @@ Error handling: `graphit.resolve()` rejects on timeout (120s), bad SQL, or an in
 
 ## The entity contract
 
-Every visible element - chart, KPI card, table, text section - must be wrapped so the platform can see it. Unwrapped it is invisible: no click info, no @ mentions, no KB provenance. Wrapping also gives it the 3-dot menu (hover, top-right) and details panel - data source, governed SQL, KB lineage, live results. A graph you draw is as first-class as a `graphit.graph()` chart once wrapped; never rebuild a custom dashboard as native graphs to gain the menu, just add the wrapper. Each needs ALL FOUR attributes:
+Every visible element - chart, KPI card, table, text section - must be wrapped so the platform can see it. Unwrapped it is invisible: no click info, no @ mentions, no KB provenance. Wrapping also gives it the 3-dot menu (hover, top-right) and details panel - data source, governed SQL, KB lineage, live results. A graph you draw is as first-class as a `graphit.graph()` chart once wrapped; never rebuild a custom dashboard as native graphs to gain the menu, just add the wrapper. Each needs ALL FOUR attributes (a text block: id and a label naming it, see `graphit-style.md`):
 
 ```html
 <div data-graphit-id="revenue-trend"
@@ -85,9 +85,9 @@ Use comma-separated lowercase declarations such as `metric:revenue`, `dimension:
 
 **Label equals the visible title.** `data-graphit-label` MUST match the card's visible heading exactly - users find their chart by that label in @ mention dropdowns and entity panels, and a mismatch means they cannot find it.
 
-**Editing one existing entity.** Edit surgically: `graphit dashboard list-entities <id>` lists every entity (id, label, KB refs, data source) to find the right `data-graphit-id`; `graphit dashboard get-entity <id> <entityId>` returns just that entity's inner HTML - the exact fragment `graphit dashboard update-entity <id> <entityId>` accepts - which you change and write back. Use full-page `get-html` / `update-html` for anything outside that fragment: layout, page script, or wrapper attributes such as `data-graphit-sql`.
+**Editing one existing entity.** Edit surgically: `graphit dashboard list-entities <id>` lists every entity (id, label, KB refs, source); `graphit dashboard get-entity <id> <entityId>` returns its inner HTML, the exact fragment `update-entity` accepts; edit and write it back. Use full-page `get-html` / `update-html` for anything outside that fragment: markup, script, or wrapper attributes such as `data-graphit-sql`. In a frame (`regions.md`), move with `dashboard set-layout`; `update-html` must keep `data-graphit-x/-y/-w/-h` and `-text-*`.
 
-**Name every version.** Always pass `--label "<what changed>"` on every `update-html` / `update-entity` (e.g. `--label "Added revenue KPI row"`) - it names the version in the dashboard's history so edits stay traceable. Keep it short; no secrets or SQL dumps.
+**Name every version.** Always pass `--label "<what changed>"` on every `update-html` / `update-entity` (e.g. `--label "Added revenue KPI row"`) - it names the version in the history so edits stay traceable. Keep it short; no secrets or SQL dumps.
 
 ## First-paint loading state
 

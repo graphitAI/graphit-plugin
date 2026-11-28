@@ -4,7 +4,7 @@ Read when one query's rows feed another query (a ranking that picks a series' ne
 
 ## Declare every query in markup
 
-A query that draws nothing is a hidden helper entity with `data-graphit-role="query"`. It needs no label and still owns its default SQL and source in `data-graphit-sql` / `data-graphit-ds`: a spec never carries a default statement. `query` is the only `data-graphit-role` value; the spec's `role` field below describes what the query computes. Helpers are static markup like every owner; never create one in JavaScript.
+A query that draws nothing is a hidden helper entity with `data-graphit-role="query"`. It needs no label and still owns its default SQL and source in `data-graphit-sql` / `data-graphit-ds`: a spec never carries a default statement. The other `data-graphit-role` values are `text`, a plain editable text block, `box`, a positionable container for anything that is not data, and the regions `frame`, `tabs` and `tab` (`regions.md`); none holds a query. The spec's `role` field below describes what the query computes. Helpers are static markup like every owner; never create one in JavaScript.
 
 ```html
 <div hidden data-graphit-id="ua-rank" data-graphit-role="query" data-graphit-ds="UA_DS"

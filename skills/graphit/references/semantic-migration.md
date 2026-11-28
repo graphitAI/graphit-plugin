@@ -14,7 +14,7 @@ One open question, as its own short message after the overview: does the team al
 - A definition answers questions only through a data source, so the tables they bring in need one first, with its build time (data-sources.md). Agree on a first slice, usually the tables behind the numbers they use most; the rest can follow.
 - Sharing the definitions is an owner's or admin's choice. A member keeps theirs Private and gets your survey as a note to send their admin.
 
-If the project is LookML, read lookml-import.md now: it holds what to say about Looker and the import command. Everything here still applies.
+If the project is LookML, read lookml-import.md now; if it is Sigma spec files, sigma-import.md. Each holds what to say first and its import command. Everything here still applies.
 
 ## Survey
 
@@ -30,7 +30,7 @@ Read the whole project before proposing, and say what you read and what you skip
 
 Never invent a formula, grain, table, time field or business meaning, and never repair a definition silently: copy it and flag what looks wrong.
 
-**What copies over as written.** A model or view on one physical table, its dimensions, its plain aggregates with their filters, the ratios and arithmetic built from them, and its join keys (semantic-authoring.md). Names and descriptions are kept; a label that differs from the name goes in the description. For LookML the import's dry run produces this part (lookml-import.md); never translate it yourself. For dbt or another tool, translate it by hand.
+**What copies over as written.** A model or view on one physical table, its dimensions, its plain aggregates with their filters, the ratios and arithmetic built from them, and its join keys (semantic-authoring.md). Names and descriptions are kept; a label that differs from the name goes in the description. For LookML or Sigma the import's dry run produces this part; never translate it yourself. For dbt or another tool, translate it by hand.
 
 **What needs review.** Keep these apart as a needs-review list and ask; never pick:
 
@@ -49,7 +49,7 @@ On their go-ahead, run `graphit kb repo show` first. If a repository owns the kn
 Otherwise write only through the existing paths and let the server's validation decide (kb-actions.md):
 
 1. The group, if they chose a new one, then the data sources for the slice, started together: at the table's own grain, with every column its definitions read, each with its estimated build time said first.
-2. Definitions into the model each data source's scan created, which keeps its own name; never a second model over the same table. For LookML, apply the import (lookml-import.md). By hand, metrics follow the models they use, as one ordered `graphit kb batch`.
+2. Definitions into the model each data source's scan created, which keeps its own name; never a second model over the same table. For LookML or Sigma, apply the import. By hand, metrics follow the models they use, as one ordered `graphit kb batch`.
 3. Each confirmed rule the import did not write, with `graphit kb create rule`, once its targets exist.
 
 Read every result. Fix what an error names, or move that item to the needs-review list; never reword a definition to get it past a refusal. Read back what was saved before calling it done, and report copied, decided by them, left out and refused as separate lists.

@@ -88,3 +88,7 @@ When the page also lists the top N itself (a ranking table above the trend), ran
 - Stacked bar segments: max 4
 - Categorical colors: max 7 distinct
 - Sort by value DESC unless the axis is ordinal or temporal
+
+## Restyling
+
+To restyle a graph or its card without touching the page script, use `dashboard set-style <id> <entity>`. `--palette`, `--font` and `--ink` (text color) reach any graph that takes its series colors from `ctx.color(i)`; `--fill`, `--border`, `--radius` and `--shadow` style the entity's own box; `--grid`, `--legend` and `--labels` take `off` on the standard graph types. Each option takes `default` to remove it. It stores `data-graphit-style-*` on the entity: keep those attributes when you rewrite the page. Take series colors from `ctx.color(i)`, never a fixed hex, so a palette can reach them. A graph's own `colors` config paints until someone picks a palette, which then wins; `--palette default` (Custom in the Style panel) brings the graph's own colors back.

@@ -131,6 +131,10 @@ deck.slide({
 deck.start();
 ```
 
+## Free-Layout Boards
+
+A board (a slide or poster people arrange by hand) is a `frame` region, separate from `graphit.presentation()`: see `regions.md`.
+
 ## Anti-Patterns
 
 - **Don't put too much content on one slide.** If it scrolls, split into multiple slides.

@@ -1,6 +1,6 @@
 # Partner shares: people outside the org
 
-Load when the user wants a dashboard seen by named people outside their organization (a client, a vendor, an agency). For org members use `dashboard share` (Org or a team). There is no public link.
+Load when the user wants a dashboard seen by named people outside their organization (a client, a vendor, an agency). For org members use `dashboard share` (Org or a team). There is no public link: a share's `link` is the partners' own address and opens only for an invited email. Give the user that link to send on, never the dashboard's member URL, which can never admit a partner.
 
 ## What a partner gets
 
