@@ -31,9 +31,9 @@ For rolling-window metrics (WAU/MAU/stickiness), prefer a layered base daily sou
 
 ## Schedule and full rebuild
 
-Read the source's `refresh` block in `ds list --json` (mode, schedule, time, timezone, watermark, reconciliation, next run) before changing any of it, and report the change against it.
+Read the source's `refresh` block in `ds list --json` (mode, schedule, time, timezone, days, hours, watermark, reconciliation, next run) before changing any of it, and report the change against it.
 
-- `ds schedule <id> --every manual|15min|hourly|6hours|12hours|daily|weekly` sets when the source refreshes on its own and leaves mode and incremental settings untouched; `manual` turns auto-refresh off. For daily or weekly, `--at HH:MM` with `--timezone` (the user's IANA zone; ask when unknown) pins a time of day, plus `--day mon..sun` for weekly; without `--at` it runs every 24h or 7d from the last refresh.
+- `ds schedule <id> --every manual|15min|hourly|6hours|12hours|daily|weekly` sets when the source refreshes on its own and leaves mode and incremental settings untouched; `manual` turns auto-refresh off. For daily or weekly, `--at HH:MM` with `--timezone` (the user's IANA zone; ask when unknown) pins a time of day, plus `--day mon..sun` for weekly; without `--at` it runs every 24h or 7d from the last refresh. `--days sun-thu` (or `mon,wed,fri`; any cadence but weekly) and `--hours 08:00-19:00` (end exclusive, may run past midnight; not with `--at`) limit when a run may start, read in the same `--timezone`; a run due outside waits for the next allowed time. Each `ds schedule` call sets the whole schedule, so repeat any days or hours the user keeps.
 - `ds refresh-config` changes mode and incremental settings and keeps the schedule.
 - Private sources refresh manually only; a schedule is refused there. Say so instead of retrying. Scheduling it means moving it into a shared domain, which is the user's sharing decision, not a workaround.
 - A schedule save re-validates the stored incremental config, as the app's Save does. A refusal names that config, not the schedule: fix it with `ds refresh-config` first.
