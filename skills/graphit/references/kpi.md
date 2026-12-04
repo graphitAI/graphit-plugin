@@ -21,33 +21,32 @@ graphit.kpi('#kpi-credits', {
 
 Fetch `compareValue` in the same resolve as the value (a prior-period column) - never a second request just for the delta. Derive the value and `compareValue` from a trend query you already run only when it returns sums or row counts (for a ratio, add up its numerator and denominator, then divide); a distinct count or average is not the total of its periods, so query it at the KPI's own grain. The sparkline may still come from the trend.
 
-## KPI Row: One Resolve, Several Cards
+## KPI Row: One Query, Several Cards
 
-The standard dashboard header - several KPI cards fed by ONE query (per the rate-limit budget in `runtime.md`). One card OWNS the shared query: its `data-graphit-sql` is the combined statement the resolve runs, named by `sourceEntityId`. The other cards are `targetEntityIds` - each keeps its own complete, executable `data-graphit-sql` and gets the live query in its details panel. The resolve itself passes no `sql` and no `dataSourceId`; the entity contract in `runtime.md` holds here too, and passing both is the legacy shape that trips a `legacy_query_source` save warning (`migration.md`). Put the loading overlay on the shared container and pass it as the single `target`. `sourceEntityId` is what makes that legal: it names the owning entity document-wide, so `target` only carries the overlay and may wrap several entities. NEVER copy this container-as-`target` shape without it - a `target` that wraps its entity walks up to nothing, so the call rejects before any request is sent and the container spins forever (`runtime.md`).
+The standard dashboard header - several KPI cards fed by ONE query (per the rate-limit budget in `runtime.md`). One card OWNS the shared query: its `data-graphit-sql` is the combined statement. The other cards are `targetEntityIds` - each keeps its own complete, executable `data-graphit-sql` and gets the live query in its details panel. Pass no `sql` and no `dataSourceId`; the entity contract in `runtime.md` holds here too, and passing both is the legacy shape that trips a `legacy_query_source` save warning (`migration.md`).
+
+On a board each card is a block placed directly on the frame, so it drags on its own. Bind the owner: `bind` runs its query, shows the loading state on every named card and clears each card's baked overlay when the query settles.
 
 ```html
-<div id="kpi-row" class="gh-loading" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+<div id="kpi-credits" data-graphit-id="kpi-credits" data-graphit-label="Total Credits" class="card gh-loading"
+     data-graphit-sql="SELECT SUM(CREDIT_USED) AS credits, COUNT(*) AS txns, AVG(CASE WHEN SUCCESS THEN 100.0 ELSE 0 END) AS success_pct FROM CREDIT_USAGE_DS"
+     data-graphit-ds="CREDIT_USAGE_DS"
+     data-graphit-x="24" data-graphit-y="88" data-graphit-w="296" data-graphit-h="184">
   <!-- gh-loading-overlay spinner from runtime.md First-paint section goes here -->
-  <!-- owner: its sql IS the shared query the resolve runs -->
-  <div data-graphit-id="kpi-credits" data-graphit-label="Total Credits"
-       data-graphit-sql="SELECT SUM(CREDIT_USED) AS credits, COUNT(*) AS txns FROM CREDIT_USAGE_DS"
-       data-graphit-ds="CREDIT_USAGE_DS">
-    <div id="kpi-credits-card"></div>
-  </div>
-  <!-- kpi-txns and kpi-success cards: same shape, each with its own sql -->
+  <div id="kpi-credits-card"></div>
 </div>
+<!-- kpi-txns at x 336 and kpi-success at x 648: same shape, each with its own sql -->
 <script>
-(async function () {
-  var r = await graphit.resolve({
-    target: "#kpi-row",
-    sourceEntityId: "kpi-credits",
-    targetEntityIds: ["kpi-txns", "kpi-success"]
-  });
-  var row = r.data[0];
-  graphit.kpi('#kpi-credits-card', { value: row.credits, label: 'Total Credits', format: 'number' });
-  graphit.kpi('#kpi-txns-card', { value: row.txns, label: 'Transactions', format: 'number' });
-})();
+graphit.bind('#kpi-credits', {
+  targetEntityIds: ['kpi-txns', 'kpi-success'],
+  render: function (r) {
+    var row = r.data[0];
+    graphit.kpi('#kpi-credits-card', { value: row.credits, label: 'Total Credits', format: 'number' });
+    graphit.kpi('#kpi-txns-card', { value: row.txns, label: 'Transactions', format: 'number' });
+    graphit.kpi('#kpi-success-card', { value: row.success_pct, label: 'Success Rate', format: 'percent' });
+  }
+});
 </script>
 ```
 
-Do NOT add `gh-loading` to the individual cards - the overlay goes on the shared `target` container only (the SDK removes it when the resolve settles, then each kpi render fills its card). Cards fed by a shared resolve are never left to spin on their own.
+A page already in flow layout may keep its row container: pass it as the single `target` of one `graphit.resolve` that names the owner with `sourceEntityId` and the others with `targetEntityIds`, and put the overlay on that container only. `sourceEntityId` is what makes that legal. NEVER copy this container-as-`target` shape without it - a `target` that wraps its entity walks up to nothing, so the call rejects before any request is sent and the container spins forever (`runtime.md`). Cards fed by a shared query are never left to spin on their own.

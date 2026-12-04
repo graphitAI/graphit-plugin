@@ -32,7 +32,7 @@ Never mix archetypes on a single page.
 
 ## Report Artifacts
 
-Not every deliverable is a chart grid. When the question ends in a judgment or a decision - a diagnosis write-up, an incident postmortem, a weekly insight digest, a decision one-pager - build a report page: the same canvas, prose-led.
+Not every deliverable is a chart grid. When the question ends in a judgment or a decision - a diagnosis write-up, an incident postmortem, a weekly insight digest, a decision one-pager - build a report page: the same board, prose-led (a text block grows the board as its words need; a list or log scrolls inside its `h`).
 
 - Narrative leads. Structure as finding -> evidence -> implication -> recommended action; charts appear inline as evidence for the claim above them, not as a gallery.
 - Numbers are resolved, never typed. Every figure stated in prose is a data-bearing element: entity-wrap it and resolve it on governed SQL like any KPI. A report is not a loophole around the no-hardcoded-numbers rule - reopened next month, it re-resolves and stays true.

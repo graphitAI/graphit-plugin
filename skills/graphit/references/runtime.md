@@ -6,7 +6,7 @@ Reviewed: 2026-07-28 | Next review: 2026-10-28
 -->
 # Canvas Runtime: Live Data and the Entity Contract
 
-Consult when authoring dashboard HTML and wiring its data: fetching live data, making every visible element a platform entity, painting before data arrives, and shaping resolve SQL so filter changes stay instant. Design tokens and layout CSS live in `graphit-style.md`; this file owns the data wiring.
+Consult when authoring dashboard HTML and wiring its data: live data, entities, first paint and cache-friendly SQL. Design tokens live in `graphit-style.md`, the board layout in `boards.md`, series colors a palette reaches in `chart-selection.md` (Restyling); this file owns the data wiring.
 
 ## The live-data API
 

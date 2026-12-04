@@ -10,7 +10,7 @@ Graphit dashboards are clean, minimal, and data-forward:
 - **Subtle depth** - `box-shadow: 0 1px 3px rgba(0,0,0,0.08)`, not heavy borders
 - **Uppercase micro-labels** - 12px, 600 weight, `var(--graphit-fg-subtle)`, letter-spacing 0.05em for section headers
 - **Data is hero** - numbers are large and bold; chrome is minimal and muted
-- **Responsive** - grids collapse at 900px breakpoint. At phone width (375px): no fixed width or min-width past 375px, a table of four or more columns scrolls inside `overflow-x: auto`, and nothing is positioned past the screen edge
+- **Responsive** - a board stacks its blocks into one column on a narrow screen by itself. At phone width (375px): no fixed width or min-width past 375px, a table of four or more columns scrolls inside `overflow-x: auto`, and nothing is positioned past the screen edge
 
 ## Color Tokens
 
@@ -46,10 +46,10 @@ When the user explicitly requests specific colors or a custom color theme, ask f
 .dark .revenue-card { background: #0a3d6b; color: #e0e0e0; }
 ```
 
-NEVER hardcode a structural color (background, color, border-color) without a `.dark` counterpart. Data/chart series colors (bar fills, line strokes) are exempt - they work in both modes.
+NEVER hardcode a structural color (background, color, border-color) without a `.dark` counterpart. Series colors (bar fills, line strokes) need no `.dark` pair, but a palette must reach them: see Multi-Series.
 
 ### Multi-Series
-Use `var(--graphit-accent)` as the primary series. For additional series, choose muted complementary colors that work on both light and dark backgrounds.
+Paint series N from `ctx.color(i)` or `style="fill:var(--graphit-series-N,<color>)"`, never a bare hex (`chart-selection.md`, Restyling). The fallback: `var(--graphit-accent)` first, then muted complementary colors that work on light and dark backgrounds.
 
 ### Usage Rules
 - Accent teal for primary bars, lines, and positive indicators
@@ -71,27 +71,21 @@ Use the system font stack everywhere: `-apple-system, BlinkMacSystemFont, 'Segoe
 
 ## Editable Text
 
-Mark a headline, narrative or caption users may retype as a text entity: `<h2 data-graphit-id="headline" data-graphit-role="text" data-graphit-label="Headline">Paid search leads growth</h2>`. Plain text, no surrounding whitespace or query attributes, never written by JavaScript; figures stay in resolved entities. Edit with `dashboard set-text`.
+Mark a headline, title, narrative or caption users may retype in a manual edit as a text entity: `<h2 data-graphit-id="headline" data-graphit-role="text" data-graphit-label="Headline">Paid search leads growth</h2>`. Plain text, no surrounding whitespace or query attributes, never written by JavaScript; figures stay in resolved entities. Edit with `dashboard set-text`.
 
 ## Layout Patterns
 
 ### Page Structure
+A new dashboard is one board: every card below is a block placed on it, positioned with `data-graphit-x/-y/-w/-h`, never a CSS grid (`boards.md`).
 ```html
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
          background:var(--graphit-surface); color:var(--graphit-fg); padding:24px; }
-  .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
-  .charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px; }
-  .full-width { grid-column:1/-1; }
   .card { background:var(--graphit-surface-raised); border-radius:12px; padding:24px;
           box-shadow:0 1px 3px rgba(0,0,0,0.08); }
   .card h3 { font-size:12px; font-weight:600; color:var(--graphit-fg-subtle); text-transform:uppercase;
              letter-spacing:0.05em; margin-bottom:16px; }
-  @media(max-width:900px) {
-    .kpi-grid { grid-template-columns:repeat(2,1fr); }
-    .charts-grid { grid-template-columns:1fr; }
-  }
 </style>
 ```
 
@@ -99,9 +93,9 @@ Also add the first-paint loading-overlay CSS to the page `<style>`: see Loading 
 
 ### Dashboard Composition (top to bottom)
 1. **Title row** - dashboard name, optional subtitle with date range
-2. **KPI row** - 3-4 cards in a grid. Each: big number, label, delta badge
-3. **Primary charts** - 2-column grid of detail visualizations
-4. **Detail table** - full-width card at bottom for raw data exploration
+2. **KPI row** - 3-4 cards side by side. Each: big number, label, delta badge
+3. **Primary charts** - two per row
+4. **Detail table** - full board width at the bottom
 
 ### KPI Card
 ```html

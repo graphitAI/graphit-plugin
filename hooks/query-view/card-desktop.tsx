@@ -1,20 +1,16 @@
-// The card on the desktop: one frosted SVG - header row, tab band, the panel,
-// a status bar - with native Buttons laid over its bands. An SVG draws as an
-// image (no clicks reach the mod), so every control is a Button placed with
-// `position: "absolute"`, in character cells (about 8 x 18 px).
+// The card on the desktop: a native frame - header (mark, tabs, tier, meta),
+// the panel drawn as one SVG, and a footer of the tab's controls. An SVG draws as
+// an image (no clicks reach the mod), so it holds the data alone and every
+// control is a native Button in the frame's own flow.
 
 import type { CardModel, Ui } from './card'
 import { MAX_ROWS, OUTCOME_BADGE, REF_KIND, TIER_COLOR, TIER_LABEL, cell, clean, fmtNumber, marksFor, own } from './result'
 import { templateColor } from './spans'
 import { formatLines, lineText } from './sql'
 import type { DetailsTab, TabId } from './state'
-import { BAR_TABS_LEFT, CARD_CELLS, bodyHeightFor, codeLinesFor, columnWidths, fitColumns, renderCardSvg } from './svgcard'
+import { bodyHeightFor, codeLinesFor, columnWidths, fitColumns, renderCardSvg } from './svgcard'
 import type { SvgPanel } from './svgcard'
 
-// Bands the SVG leaves empty for the native tabs and the footer controls,
-// sized so a row laid 4 cells down sits on the tab band's center line.
-const TOOLBAR_PX = 46
-const FOOTER_PX = 56
 export function drawDesktopCard(ui: Ui, m: CardModel): unknown {
   const { Box, Text, Button, Svg } = ui
   const { active, result, injections, kbRefs, kbCount, hidden, cols, shown, upstream, layers } = m
@@ -22,7 +18,9 @@ export function drawDesktopCard(ui: Ui, m: CardModel): unknown {
   // Right-aligned only when the page holds a number; an all-null (masked) column stays left.
   const numeric = cols.map(c => !hidden.has(c) && shown.some(r => typeof r[c] === 'number') && shown.every(r => typeof r[c] === 'number' || r[c] === null))
   // Columns page like rows: the ones that fit the card, then the next set.
-  const cellRows = shown.map(r => cols.map(c => (typeof r[c] === 'number' ? fmtNumber(r[c] as number) : cell(r[c]))))
+  // A midnight timestamp is a date: 2026-09-01T00:00:00 reads 2026-09-01.
+  const shownCell = (v: unknown) => (typeof v === 'number' ? fmtNumber(v) : cell(v).replace(/^(\d{4}-\d{2}-\d{2})[T ]00:00:00(\.0+)?Z?$/, '$1'))
+  const cellRows = shown.map(r => cols.map(c => shownCell(r[c])))
   const widths = columnWidths(cols, cellRows, hidden)
   const colStarts: number[] = []
   for (let at = 0; at < cols.length; at += fitColumns(widths, at)) colStarts.push(at)
@@ -96,9 +94,9 @@ export function drawDesktopCard(ui: Ui, m: CardModel): unknown {
 
   const isSql = active === 'base' || active === 'runtime'
   const segments: Array<{ id: TabId; label: string; on: boolean; go: TabId }> = [
+    { id: 'chart', label: 'Graph', on: active === 'chart', go: 'chart' },
     { id: 'results', label: 'Results', on: active === 'results', go: 'results' },
     { id: 'runtime', label: 'SQL', on: isSql, go: isSql ? active : 'runtime' },
-    { id: 'chart', label: 'Graph', on: active === 'chart', go: 'chart' },
     { id: 'lineage', label: 'Lineage', on: active === 'lineage', go: 'lineage' },
     { id: 'kb', label: `KB (${kbCount + injections.length})`, on: active === 'kb' || active === 'governance', go: 'kb' },
   ]
@@ -131,17 +129,15 @@ export function drawDesktopCard(ui: Ui, m: CardModel): unknown {
     tierLabel: m.tier === 'governed' ? '' : (own(TIER_LABEL, m.tier) ?? clean(m.tier)),
     tierColor: own(TIER_COLOR, m.tier) ?? TIER_COLOR.ad_hoc,
     meta: m.meta.join(' · '),
-    // On the footer's right, except where the footer's own controls reach it: the
-    // column pager, and Lineage, whose status line and graph already name the source.
-    source: m.sourceName && active !== 'lineage' && !(active === 'results' && colStarts.length > 1) ? cell(m.sourceName) : undefined,
     panel: panels[active](),
-    toolbar: TOOLBAR_PX,
-    // Feature #1067: every tab keeps the footer band and the body height, so
-    // switching tabs never changes the card's height.
-    footer: FOOTER_PX,
+    // Feature #1067: every tab keeps the body height, so switching tabs never
+    // changes the card's height.
     body: bodyH,
-    compactHeader: true,
+    bare: true,
   })
+  const logo = m.logoInner
+    ? `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 432 432"><circle cx="216" cy="216" r="216" fill="#222224"/>${m.logoInner}</svg>`
+    : ''
   // The one way into the sidebar: every tab's footer starts with Details, which
   // opens the Query details sidebar on the matching tab.
   const detailsTab: DetailsTab = isSql ? 'sql' : active === 'lineage' ? 'lineage' : active === 'kb' || active === 'governance' ? 'kb' : 'results'
@@ -216,49 +212,51 @@ export function drawDesktopCard(ui: Ui, m: CardModel): unknown {
       </Box>
     </Box>
   ) : null
-  const footer = (
-    <Box justifyContent="flex-start" alignItems="center" gap={3}>
-      {details}
-      {extras}
-    </Box>
-  )
+  // The source names the data on the footer's right, except on Lineage, whose
+  // status line and graph already name it.
+  const source = m.sourceName && active !== 'lineage' ? cell(m.sourceName) : undefined
 
+  // One native card: a hairline frame holding the header (mark, tabs, tier and
+  // meta), the panel's picture and the footer. Everything flows in the frame's own
+  // layout; nothing is laid over the picture, so no control can drift past its edge.
   return (
-    <Box flexDirection="column" marginTop={1} alignSelf="flex-start">
-      {/* Feature #1067: the lineage tab draws interactive, so a node's <title> shows its full name on hover. */}
-      <Svg key="card" source={card.svg} alt={`Graphit query result: ${m.meta.join(', ')}`} width={card.width} height={card.height} isInteractive={active === 'lineage' || undefined} />
-      {/* The one top bar after the mark: tabs on the left; the tier (unless governed) and meta on the
-          right, native text so they share the tabs' font and baseline. */}
-      {/* Flows left to right, never anchored to the right edge: native cells are
-          wider than the picture's pixels assume, so a right anchor lands past the card. */}
-      {/* A fixed width so the meta truncates inside the card: the desktop draws native cells
-          about 9px against the picture's 8, hence the margin on the right. */}
-      <Box position="absolute" top={1} left={BAR_TABS_LEFT} width={CARD_CELLS - BAR_TABS_LEFT - 8} alignItems="center" gap={1}>
+    <Box flexDirection="column" marginTop={1} alignSelf="flex-start" borderStyle="round" borderDimColor paddingX={1.5} paddingY={0.5} gap={0.5}>
+      <Box alignItems="center" justifyContent="space-between" gap={2}>
         <Box alignItems="center" gap={1} flexShrink={0}>
-          {segments.map(t =>
-            segment(`tab-${t.id}`, t.label, t.on, async () => {
-              await m.act.setTab(t.go)
-              if (t.go === 'lineage' && !upstream) await m.act.loadUpstream()
-            }),
-          )}
+          {logo ? <Svg key="logo" source={logo} alt="Graphit" width={22} height={22} /> : null}
+          <Box alignItems="center">
+            {segments.map(t =>
+              segment(`tab-${t.id}`, t.label, t.on, async () => {
+                await m.act.setTab(t.go)
+                if (t.go === 'lineage' && !upstream) await m.act.loadUpstream()
+              }),
+            )}
+          </Box>
         </Box>
-        <Box alignItems="center" gap={1} flexShrink={1} minWidth={0} marginLeft={1}>
-          {/* The divider between the tabs and the meta, mirroring the one after the mark. */}
-          <Text dimColor>│</Text>
-          {m.tier !== 'governed' ? <Text color={own(TIER_COLOR, m.tier) ?? TIER_COLOR.ad_hoc}>{`● ${own(TIER_LABEL, m.tier) ?? clean(m.tier)}`}</Text> : null}
-          {/* Meta only: native cells draw wider than the card assumes, so a source name here ran
-              past the card's edge. The picture draws the source on the footer's right instead. */}
+        <Box alignItems="center" gap={1} flexShrink={1} minWidth={0}>
+          {/* Governed is the expected case and goes unsaid; Verified and Ad hoc keep their mark. */}
+          {m.tier !== 'governed' ? (
+            <Box flexShrink={0}>
+              <Text color={own(TIER_COLOR, m.tier) ?? TIER_COLOR.ad_hoc} wrap="truncate">{`● ${own(TIER_LABEL, m.tier) ?? clean(m.tier)}`}</Text>
+            </Box>
+          ) : null}
           <Text dimColor wrap="truncate-end">{m.meta.join(' · ')}</Text>
         </Box>
       </Box>
-      {/* The footer: the tab's controls, then the query switcher (a carousel's), flowing from the
-          left like the top bar so nothing lands past the card's right edge. */}
-      {footer || m.nav ? (
-        <Box position="absolute" bottom={2} left={2} alignItems="center" gap={3}>
+      {/* Feature #1067: the lineage tab draws interactive, so a node's <title> shows its full name on hover. */}
+      <Svg key="card" source={card.svg} alt={`Graphit query result: ${m.meta.join(', ')}`} width={card.width} height={card.height} isInteractive={active === 'lineage' || undefined} />
+      <Box alignItems="center" justifyContent="space-between" gap={2}>
+        <Box alignItems="center" gap={2} flexShrink={1} minWidth={0}>
           {m.nav}
-          {footer}
+          {details}
+          {extras}
         </Box>
-      ) : null}
+        {source ? (
+          <Box flexShrink={1} minWidth={0}>
+            <Text dimColor wrap="truncate-end">{source}</Text>
+          </Box>
+        ) : null}
+      </Box>
     </Box>
   )
 }

@@ -229,9 +229,9 @@ export function renderCard(payload: Payload, state: ViewState, logoInner: string
 
   const isSql = active === 'base' || active === 'runtime'
   const tabs: Array<{ go: TabId; label: string; on: boolean }> = [
+    { go: 'chart', label: 'Graph', on: active === 'chart' },
     { go: 'results', label: 'Results', on: active === 'results' },
     { go: isSql ? active : 'runtime', label: 'SQL', on: isSql },
-    { go: 'chart', label: 'Graph', on: active === 'chart' },
     { go: 'lineage', label: 'Lineage', on: active === 'lineage' },
     { go: 'kb', label: `KB (${kbCount})`, on: active === 'kb' },
     { go: 'governance', label: `Rules (${injections.length})`, on: active === 'governance' },

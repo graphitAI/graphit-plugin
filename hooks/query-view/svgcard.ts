@@ -36,7 +36,18 @@ export type SvgCardInput = {
   // only the mark on its left; the caller lays the native tabs after it (1 cell
   // down, BAR_TABS_LEFT cells in) and the tier and meta as native text on its right.
   compactHeader?: boolean
+  // The panel alone, on a transparent ground: the desktop draws the card's frame,
+  // header and footer as native elements around it.
+  bare?: boolean
 }
+
+// The light palette's ink, hairlines and fills, swapped for the dark one when
+// the host draws dark. Matched by attribute, so the panels keep one palette.
+const DARK_STYLE = `<style>@media (prefers-color-scheme: dark){
+[fill="#1D1D1F"]{fill:#F2F2F7}[fill="#6E6E73"]{fill:#A1A1A6}[fill="#AEAEB2"]{fill:#7C7C80}
+[stroke="rgba(0,0,0,0.08)"]{stroke:rgba(255,255,255,0.10)}[stroke="rgba(0,0,0,0.18)"]{stroke:rgba(255,255,255,0.24)}
+[fill="rgba(0,0,0,0.028)"]{fill:rgba(255,255,255,0.04)}[fill="rgba(118,118,128,0.08)"]{fill:rgba(255,255,255,0.06)}
+[fill="#FFFFFF"]{fill:#2C2C2E}}</style>`
 
 // The one bar's top inset: with the tabs laid one cell (about 18px) down, their
 // center falls on the bar's own (inset + half the band).
@@ -62,9 +73,9 @@ const PAD = 22
 export const BODY_H = 300
 const CODE_LINE_H = 21
 const MAX_CODE_LINES = 12
-// The shortest body: seven SQL lines, room for a small graph and a two-node
-// lineage column.
-const MIN_BODY_H = 16 + 7 * CODE_LINE_H
+// The shortest body: room for a graph that reads (about 130px of plot), eight
+// SQL lines and a two-node lineage column.
+const MIN_BODY_H = 210
 const TABLE_ROW_H = 24
 
 // One body height per card, set by its result table (the tab it opens on) so a
@@ -280,33 +291,36 @@ function niceStep(max: number, ticks: number): number {
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag
 }
 
+// QUERIES -> Queries, first_day -> First day: a column name read as a title.
+function humanize(name: string): string {
+  const t = name.replace(/_+/g, ' ').trim().toLowerCase()
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+
 function chartSvg(p: Extract<SvgPanel, { kind: 'chart' }>, top: number, bodyH: number): { body: string; height: number } {
   const spec = p.spec
   if (!spec) {
     return { body: `<text x="${PAD}" y="${top + 20}" font-size="13" fill="${SUB}">Nothing to graph: the result needs a category or date column and a number column.</text>`, height: 32 }
   }
   let out = ''
-  out += `<text x="${PAD}" y="${top + 16}" font-size="13" font-weight="600" fill="${INK}">${xml(clip(`${spec.measure} by ${spec.x}`, 60))}</text>`
-  // The legend is a row under the axis labels, so it never runs into the title.
+  const title = spec.series.length > 1 && !spec.measure.includes(',') ? `${humanize(spec.measure)} by ${humanize(spec.x).toLowerCase()}` : `${spec.series.map(s => humanize(s.name || spec.measure)).join(', ')} by ${humanize(spec.x).toLowerCase()}`
+  out += `<text x="${PAD}" y="${top + 14}" font-size="13" font-weight="600" fill="${INK}">${xml(clip(title, 70))}</text>`
+  // The legend sits on the title's line, right-aligned, so the plot keeps its height.
   const legend = spec.series.length > 1
-  const plotTop = top + 36
-  const plotH = bodyH - 36 - 50 - (legend ? 22 : 0)
-  const left = PAD + 52
+  const plotTop = top + 40
+  const plotH = Math.max(60, bodyH - 40 - 30 - (spec.note ? 18 : 0))
+  const left = PAD + 44
   const right = W - PAD
   if (legend) {
-    const ly = plotTop + plotH + 40
-    const noteW = spec.note ? textWidth(spec.note, 11.5) + 16 : 0
-    let lx = left
-    for (let i = 0; i < spec.series.length; i++) {
-      const name = clip(spec.series[i].name, 16)
-      const w = textWidth(name, 12) + 22
-      if (i > 0 && lx + w > right - noteW) {
-        out += `<text x="${lx}" y="${ly + 4}" font-size="12" fill="${SUB}">${xml(`+${spec.series.length - i} more`)}</text>`
-        break
-      }
-      out += `<circle cx="${lx + 5}" cy="${ly}" r="4.5" fill="${SERIES_COLORS[i]}"/>`
-      out += `<text x="${lx + 14}" y="${ly + 4}" font-size="12" fill="${SUB}">${xml(name)}</text>`
-      lx += w
+    // Measure columns read as titles; a split column's values stay as the data wrote them.
+    const measures = new Set(spec.measure.split(', '))
+    const items = spec.series.map((s, i) => ({ name: clip(measures.has(s.name) ? humanize(s.name) : s.name, 16), color: SERIES_COLORS[i] }))
+    let lx = right
+    for (let i = items.length - 1; i >= 0; i--) {
+      const w = textWidth(items[i].name, 12) + 20
+      lx -= w
+      out += `<rect x="${lx}" y="${top + 5}" width="9" height="9" rx="2.5" fill="${items[i].color}"/>`
+      out += `<text x="${lx + 14}" y="${top + 13.5}" font-size="12" fill="${SUB}">${xml(items[i].name)}</text>`
     }
   }
   const plotW = right - left
@@ -318,7 +332,7 @@ function chartSvg(p: Extract<SvgPanel, { kind: 'chart' }>, top: number, bodyH: n
   const yMin = Math.floor(minV / step) * step
   const y = (v: number) => plotTop + plotH - ((v - yMin) / (yMax - yMin)) * plotH
   for (let v = yMin; v <= yMax + step / 2; v += step) {
-    out += `<line x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? 'rgba(0,0,0,0.18)' : HAIR}"${v === 0 ? '' : ' stroke-dasharray="3 4"'}/>`
+    out += `<line x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? 'rgba(0,0,0,0.18)' : HAIR}"/>`
     out += `<text x="${left - 10}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="${SUB}" style="font-variant-numeric: tabular-nums">${compact(v)}</text>`
   }
   const n = spec.categories.length
@@ -330,17 +344,24 @@ function chartSvg(p: Extract<SvgPanel, { kind: 'chart' }>, top: number, bodyH: n
   })
   if (spec.type === 'bar') {
     const k = spec.series.length
-    const groupW = Math.min(band * 0.72, 46 * k + 6 * (k - 1))
-    const barW = (groupW - 6 * (k - 1)) / k
+    const gap = 4
+    const groupW = Math.min(band * 0.62, 64 * k + gap * (k - 1))
+    const barW = (groupW - gap * (k - 1)) / k
+    const r = Math.min(5, barW / 4)
     spec.series.forEach((s, si) => {
       s.values.forEach((v, i) => {
         if (v === null) return
-        const x = left + band * (i + 0.5) - groupW / 2 + si * (barW + 6)
-        const y0 = y(Math.max(v, 0))
+        const x = left + band * (i + 0.5) - groupW / 2 + si * (barW + gap)
+        const yTop = y(Math.max(v, 0))
         const barH = Math.max(1, Math.abs(y(v) - y(0)))
-        out += `<rect x="${x}" y="${y0}" width="${barW}" height="${barH}" rx="${Math.min(6, barW / 3)}" fill="url(#bar${si})"/>`
+        // Rounded on the value's end only, square on the baseline.
+        const rr = Math.min(r, barH)
+        const d = v >= 0
+          ? `M${x},${yTop + barH} V${yTop + rr} Q${x},${yTop} ${x + rr},${yTop} H${x + barW - rr} Q${x + barW},${yTop} ${x + barW},${yTop + rr} V${yTop + barH} Z`
+          : `M${x},${yTop} V${yTop + barH - rr} Q${x},${yTop + barH} ${x + rr},${yTop + barH} H${x + barW - rr} Q${x + barW},${yTop + barH} ${x + barW},${yTop + barH - rr} V${yTop} Z`
+        out += `<path d="${d}" fill="${SERIES_COLORS[si]}"/>`
         if (k <= 3 && n <= 12) {
-          out += `<text x="${x + barW / 2}" y="${y0 - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="${INK}" style="font-variant-numeric: tabular-nums">${compact(v)}</text>`
+          out += `<text x="${x + barW / 2}" y="${v >= 0 ? yTop - 7 : yTop + barH + 14}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${INK}" style="font-variant-numeric: tabular-nums">${compact(v)}</text>`
         }
       })
     })
@@ -352,21 +373,17 @@ function chartSvg(p: Extract<SvgPanel, { kind: 'chart' }>, top: number, bodyH: n
       if (spec.series.length === 1) {
         out += `<path d="${path} L${pts[pts.length - 1][0].toFixed(1)},${y(Math.max(yMin, 0))} L${pts[0][0].toFixed(1)},${y(Math.max(yMin, 0))} Z" fill="url(#area0)"/>`
       }
-      out += `<path d="${path}" fill="none" stroke="${SERIES_COLORS[si]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`
+      out += `<path d="${path}" fill="none" stroke="${SERIES_COLORS[si]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`
       // Markers only while they read as points; a dense line stays a line.
-      if (pts.length <= 40) for (const [px, py] of pts) out += `<circle cx="${px}" cy="${py}" r="3.5" fill="#fff" stroke="${SERIES_COLORS[si]}" stroke-width="2"/>`
+      if (pts.length <= 40) for (const [px, py] of pts) out += `<circle cx="${px}" cy="${py}" r="3" fill="#FFFFFF" stroke="${SERIES_COLORS[si]}" stroke-width="2"/>`
     })
   }
-  const defs = SERIES_COLORS.map(
-    (c, i) =>
-      `<linearGradient id="bar${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0.72"/></linearGradient>`,
-  ).join('') + `<linearGradient id="area0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SERIES_COLORS[0]}" stop-opacity="0.28"/><stop offset="1" stop-color="${SERIES_COLORS[0]}" stop-opacity="0"/></linearGradient>`
+  const defs = `<linearGradient id="area0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SERIES_COLORS[0]}" stop-opacity="0.22"/><stop offset="1" stop-color="${SERIES_COLORS[0]}" stop-opacity="0"/></linearGradient>`
   if (spec.note) {
-    out += `<text x="${right}" y="${plotTop + plotH + 40}" text-anchor="end" font-size="11.5" fill="${SUB}">${xml(spec.note)}</text>`
+    out += `<text x="${right}" y="${plotTop + plotH + 36}" text-anchor="end" font-size="11.5" fill="${SUB}">${xml(spec.note)}</text>`
   }
-  return { body: `<defs>${defs}</defs>${out}`, height: 36 + plotH + (spec.note || legend ? 50 : 30) }
+  return { body: `<defs>${defs}</defs>${out}`, height: 40 + plotH + (spec.note ? 48 : 30) }
 }
-
 
 // Advance width by character class: capitals, digits and `_` run wide in a
 // system face, lowercase narrow. Close enough to fit names without clipping.
@@ -545,6 +562,25 @@ export function renderCardSvg(input: SvgCardInput): { svg: string; width: number
           : input.panel.kind === 'layers'
               ? layersSvg(input.panel, top, B)
               : listSvg(input.panel, top, B)
+  if (input.bare) {
+    // Drawn from the panel's own top (8px), so the body starts under the native header.
+    const bodyOnly = (() => {
+      const at = 6
+      switch (input.panel.kind) {
+        case 'table': return tableSvg(input.panel, at)
+        case 'code': return codeSvg(input.panel, at)
+        case 'chart': return chartSvg(input.panel, at, B)
+        case 'layers': return layersSvg(input.panel, at, B)
+        default: return listSvg(input.panel, at, B)
+      }
+    })()
+    const h = B + 12
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" font-family="${xml(FONT)}">${DARK_STYLE}
+<defs><clipPath id="bodyclip"><rect x="0" y="0" width="${W}" height="${h}"/></clipPath></defs>
+<g clip-path="url(#bodyclip)">${bodyOnly.body}</g>
+</svg>`
+    return { svg, width: W, height: h, more: (bodyOnly as { more?: number }).more ?? 0 }
+  }
   const H = top + B + 14 + F
   // The mark is a charcoal disc carrying the logo's white ribbon
   // (graphit-logo.svg, 432 units square, generated from the brand master);

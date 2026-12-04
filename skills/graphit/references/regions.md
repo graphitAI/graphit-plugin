@@ -1,6 +1,6 @@
 # Regions: Frames, Tab Groups and Tabs
 
-Load when a dashboard needs a slide or poster people arrange by hand, a tab group, or when `list-entities` returns a `frame`, `tabs` or `tab` role. `runtime.md` owns the entity contract and `resolve`; `presentations.md` owns `graphit.presentation()` decks, which are separate from boards. `boards.md` owns a whole dashboard on one board.
+Load for every new dashboard (it is one board), a slide or poster, a tab group, or when `list-entities` returns a `frame`, `tabs` or `tab` role. `runtime.md` owns the entity contract and `resolve`; `presentations.md` owns `graphit.presentation()` decks, which are separate from boards. `boards.md` owns a whole dashboard on one board.
 
 A region is an entity that holds other entities and nothing of its own. It gives a slide or a tab a name: `list-entities` shows it, you can point at it, and the entities inside it are what you edit. Three roles, each a block element with `data-graphit-id`, `data-graphit-label` and `data-graphit-role`:
 

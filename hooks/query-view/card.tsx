@@ -93,6 +93,9 @@ export function buildModel(input: {
   nav: unknown
   state: CardState
   act: CardActions
+  // The tab a card opens on before anyone picks one: the desktop leads with the
+  // graph when the result has one to draw; otherwise Results.
+  openOn?: TabId
 }): CardModel {
   const { id, rowKey, command, result, header, nav, state, act } = input
   const baseSql = result.sql ?? sqlFromCommand(command)
@@ -118,6 +121,7 @@ export function buildModel(input: {
   const expansions = baseSql && result.governed_sql ? templateExpansions(clean(baseSql), clean(result.governed_sql)) : []
   const sourceName = sourceOf(result, command, baseSql)
   const upstream = state.upstream
+  const chart = chartSpec(cols, result.rows, hidden)
   const lineageRefs = kbRefs.map(ref => ({ kind: own(REF_KIND, ref.kind) ?? 'Metric', name: clean(ref.name ?? '') }))
 
   return {
@@ -129,7 +133,7 @@ export function buildModel(input: {
     result,
     baseSql,
     runSql: result.governed_sql ?? baseSql,
-    active: state.tab ?? 'results',
+    active: state.tab ?? (input.openOn === 'chart' && chart ? 'chart' : 'results'),
     tier: clean(prov.tier ?? 'ad_hoc'),
     injections,
     denied: prov.injection_summary?.override_denied ?? [],
@@ -145,7 +149,7 @@ export function buildModel(input: {
     first,
     shown: result.rows.slice(first, first + MAX_ROWS),
     expansions,
-    chart: chartSpec(cols, result.rows, hidden),
+    chart,
     upstream,
     lineageRefs,
     layers: lineageLayers({

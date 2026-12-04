@@ -294,6 +294,7 @@ async function drawLoaded($: any, e: any, loaded: Loaded, id: string, command: s
       upstream: (await read($, upstreams))[rowKey],
       logoInner,
     },
+    openOn: e.surface === 'desktop' && ui.Svg ? 'chart' : undefined,
     act,
   })
   return e.surface === 'desktop' && ui.Svg ? drawDesktopCard(ui, model) : drawTerminalCard(ui, model)

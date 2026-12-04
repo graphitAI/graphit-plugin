@@ -1,12 +1,28 @@
 # Boards: a Whole Dashboard on One Frame
 
-Load with `regions.md` when a dashboard or a long page is built on one frame, or when converting a page in flow layout into a board. `regions.md` owns the roles, the rules and `set-layout`.
+Load with `regions.md` for every new dashboard, and when converting a page in flow layout into a board. `regions.md` owns the roles, the rules and `set-layout`.
 
-## Flow or board
+## A new dashboard is one board
 
-A board fits blocks whose size you know: a slide, a poster, a KPI page. A long read whose sections grow with the data (lists, logs, a table of every row) fits flow layout better: on a board each such section needs a guessed fixed height, and a busy day scrolls inside its box while a quiet one leaves blank space. Ask before turning that kind of page into a board.
+Build every new dashboard as one frame with every block placed directly on it: people drag, resize and arrange only blocks placed on a board, never a page in flow layout. A deck is `presentations.md`, not a board.
+
+A manual edit is what people call editing the page themselves ("edit it manually", "by hand"): retype or restyle a text block, restyle a graph or its card, drag or resize a block. It reaches only entities; plain markup without `data-graphit-id`, such as a header title, cannot be selected. So make every part people may edit an entity, and when someone says a manual edit does nothing on part of the page, run `list-entities` and make that part an entity (in flow layout, ask before converting).
+
+A page already in flow layout stays as it is until someone asks to convert it. Before converting one whose sections grow with the data (lists, logs, a table of every row), say that each such section gets a fixed height and scrolls inside it, and ask.
 
 A frame used as a whole page needs no `aspect-ratio`: without one, the board is as tall as its blocks.
+
+```html
+<main data-graphit-id="page" data-graphit-role="frame" data-graphit-label="Revenue">
+  <h1 data-graphit-id="title" data-graphit-role="text" data-graphit-label="Title"
+      data-graphit-x="24" data-graphit-y="24" data-graphit-w="1232">Revenue</h1>
+  <!-- KPI cards: y 88, w 296, h 184, x 24 / 336 / 648 / 960 -->
+  <!-- graphs: y 288, w 608, h 360, x 24 / 648; the next row at y 664 -->
+  <!-- detail table: x 24, w 1232, h 440, below the last graph row -->
+</main>
+```
+
+Give each block the `h` its content needs at full width: a KPI card about 184 (shorter clips its value and delta), a graph 320-400 (it draws to fit its box), a table its header and first ten rows (about 440); more scrolls inside. Keep 16 between blocks and 24 from the board's edges. Nothing drags under 640px of board width, where the blocks stack, or inside a tab group, which is flow content.
 
 ## Units
 

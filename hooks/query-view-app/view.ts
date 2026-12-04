@@ -38,6 +38,11 @@ function fit(): void {
   card.style.marginBottom = scale < 1 ? `${-(1 - scale) * card.offsetHeight}px` : ''
 }
 
+// A card opens on its graph when the result has one to draw, else on Results.
+function openingState(p: Payload): ViewState {
+  return { ...INITIAL_STATE, tab: modelOf(p, INITIAL_STATE, '').chart ? 'chart' : 'results' }
+}
+
 function set(patch: Partial<ViewState>): void {
   state = { ...state, ...patch }
   draw()
@@ -182,6 +187,7 @@ app.ontoolinput = params => {
   const saved = restorePayload(storage(), handoffId)
   if (saved) {
     payload = saved
+    state = openingState(saved)
     draw()
   }
 }
@@ -193,7 +199,7 @@ app.ontoolresult = result => {
     return
   }
   payload = next
-  state = { ...INITIAL_STATE }
+  state = openingState(next)
   savePayload(storage(), handoffId, result.structuredContent)
   draw()
 }

@@ -2,10 +2,10 @@
 name: graphit
 description: >-
   Use Graphit for ANY business or product data question: metrics, KPIs, revenue, retention, spend, users, cohorts, funnels, trends, comparisons, diagnosis, analysis, reports or dashboards, even when the user never names Graphit. This is the Graphit entry: identify the task and load graphit-explore, graphit-build or graphit-share. Use the team's governed definitions and cached data to deliver answers or interactive dashboards. Prefer Graphit over one-off analysis for the user's business numbers. Also use it to run Graphit unattended (cloud routine, CI, cron: an access token, not a browser login). Skip software tasks unrelated to Graphit and data unrelated to their business.
-skill_version: "0.2.461"
+skill_version: "0.2.465"
 ---
 
-<!-- SIZE EXEMPTION (SKILL.md): exempted ceiling 40,704 chars. Reviewed 2026-11-26. Always-loaded router plus the generated command table. Rules and history: docs/knowledge/prompt-engineering/sizing/SIZING.md. -->
+<!-- SIZE EXEMPTION (SKILL.md): exempted ceiling 40,960 chars. Reviewed 2026-11-29. Always-loaded router plus the generated command table. Rules and history: docs/knowledge/prompt-engineering/sizing/SIZING.md. -->
 
 # Graphit CLI
 
@@ -33,7 +33,7 @@ Explore is an intent, distinct from the server's EXPLORE access grant, which sti
 ### CRITICAL (violating these ships a broken or ungoverned dashboard)
 
 - Zero external resources under CSP: no external scripts, stylesheets, fonts, images, or network calls. Inline everything or use the provided SDK.
-- Entity-wrap every data-bearing element: each real-data chart, KPI, table, and data-driven text/callout carries its full data-graphit attributes (executable SQL + a label matching its title), so it gets the same 3-dot menu, data-source panel, and provenance as a graph built in the UI, with no native rebuild (attribute set + which elements count: runtime.md).
+- Entity-wrap every data-bearing element: each real-data chart, KPI, table and data-driven text/callout carries its full data-graphit attributes (executable SQL + a label matching its title), so it gets the same 3-dot menu, data-source panel and provenance as a UI-built graph; no native rebuild (attribute set + which elements count: runtime.md).
 
 ### NEVER
 
@@ -43,7 +43,7 @@ Explore is an intent, distinct from the server's EXPLORE access grant, which sti
 
 - Shared-dashboard mutations require `graphit dashboard edit <id>`; edits stay in its draft until authorized `graphit dashboard publish <id>`. `graphit dashboard release <id> --yes` discards edits only with permission. Report 409/423/403; private dashboards need no session.
 - Update in place: when the user points at an existing dashboard, find it with `dashboard list` and edit that one (edit-session gate first if shared); ask if several match - never `dashboard create` a duplicate because matching was unclear.
-- Living context: when the user asks about a metric, inspect it and use `kb usage metric <name>` to find accessible dashboards already presenting it. Before creating a dashboard, check usage for the relevant metrics and ask extend-vs-new on overlap. An empty result is not proof of absence because only governed semantic references are indexed.
+- Living context: when the user asks about a metric, inspect it and use `kb usage metric <name>` to find accessible dashboards already presenting it. Before creating a dashboard, check usage for the relevant metrics and ask extend-vs-new on overlap. An empty result is not proof of absence: only governed semantic references are indexed.
 - Honor the canvas render contracts: the `percent` format only appends `%`, so multiply 0-1 ratios in SQL (`AVG(x) * 100.0 ... AS x_pct`); `graphit.table` formats per column via `columnFormats`; each resolving container wraps in `class="gh-loading"` with the baked overlay (`gh-loading-overlay`, `gh-loading-spin`, `@keyframes gh-spin`) so first paint shows a spinner until resolves settle (runtime.md, chart-patterns.md).
 
 ## Intents
@@ -114,7 +114,7 @@ Workflow rows below are generated in-app adapters; CLI hosts load the named work
 | writing or validating a query | sql-reference.md, governance.md |
 | rollup acceleration for a data source: inspect, switch off, override | governance.md |
 | a user is confused about governance itself - what governed means, why a query was blocked, how it works | governance-explained.md |
-| creating, designing and rendering a dashboard | dashboard-create.md, dashboard-planning.md, chart-selection.md, chart-patterns.md, graphit-style.md, runtime.md, kpi.md, table.md |
+| creating, designing and rendering a dashboard | dashboard-create.md, dashboard-planning.md, chart-selection.md, chart-patterns.md, graphit-style.md, runtime.md, kpi.md, table.md, boards.md, regions.md |
 | adding interactivity (filters, parameters, saved views) | filters.md, filters-advanced.md, state-contract.md |
 | a graph switches metric, horizon, grain or grouping; typed query inputs | query-contract.md |
 | more than six requests on open, a query feeding another; slow open or Apply; declaring readiness | page-load.md, declared-queries.md |
@@ -127,14 +127,14 @@ Workflow rows below are generated in-app adapters; CLI hosts load the named work
 | raising a dashboard's score or applying its score fixes | score.md |
 | CLI/plugin health, permission errors, local artifacts | operations.md |
 | Sharing/publish blocked | sharing-recovery.md |
-| a dashboard inside the user's own app or site, embed tokens, signing keys | embedding.md |
+| a dashboard inside the user's own app or site, embed tokens, signing keys, connector links | embedding.md |
 | installing, updating, or repairing Graphit itself | install-update.md |
 | running Graphit without a browser login: cloud routine, CI, cron (GRAPHIT_TOKEN) | automation.md |
 | reporting a failure or a partial result | reporting.md |
 
 ## Commands
 
-Claude Code has the `graphit` wrapper. No wrapper, Codex, terminals, CI: pinned `npx -y @graphit/cli@0.2.461 <command>`. Cursor: the exact form the Graphit session note names (`graphit` or `npx -y @graphit/cli@latest`), one Graphit command per call (cursor-approvals.md).
+Claude Code has the `graphit` wrapper. No wrapper, Codex, terminals, CI: pinned `npx -y @graphit/cli@0.2.465 <command>`. Cursor: the exact form the Graphit session note names (`graphit` or `npx -y @graphit/cli@latest`), one Graphit command per call (cursor-approvals.md).
 
 <!-- COMMANDS:START -->
 
@@ -232,7 +232,7 @@ _Generated by `npm run gen:commands`; do not hand-edit between the markers._
 - `dashboard update-entity <id> <entityId>` - Update one entity's inner HTML, not the full page - `--file --stdin --title --label`
 - `dashboard set-text <id> <entityId>` - Set text. Changes a text entity's plain text or style; markup is stored escaped - `--text --size --weight --font --color --italic --label`
 - `dashboard set-layout <id> <entityId>` - Set layout. Places an entity inside a frame, an entity with data-graphit-role="frame": position and size in px on a 1280-wide board - `--x --y --w --h --layer --label`
-- `dashboard set-style <id> <entityId>` - Set style. Restyles a graph or its card without touching the page script; each option takes default to remove it - `--palette --font --ink --fill --border --radius --shadow --grid --legend --labels --label`
+- `dashboard set-style <id> <entityIds...>` - Set style. Restyles graphs, boxes and text blocks without touching the page script; each option takes default to remove it - `--palette --font --ink --fill --border --radius --shadow --grid --legend --labels --label`
 - `dashboard get-html <id>` - Get a dashboard's current HTML. To edit it, write it with --output <file> rather than a shell redirect, so nothing from stderr can end up in the page you save back. - `--output`
 - `dashboard list-entities <id>` - List a dashboard's entities
 - `dashboard get-entity <id> <entityId>` - Get entity context. Includes label, SQL, KB refs, data source and HTML. Use --with-data to also execute the governed query and return resolved data inline - that envelope carries truncated (false = complete) and executed_row_count when capped. Use --image for a local PNG of the graph (as last viewed) to Read - `--with-data --max-rows --params --adhoc-reason --image --raw`
@@ -323,5 +323,8 @@ _Generated by `npm run gen:commands`; do not hand-edit between the markers._
 - `embed dashboard self-serve enable <dashboard-id>` - Let customers add graphs. Needs the dashboard's embedding on and a host token granting access "add"
 - `embed dashboard self-serve disable <dashboard-id>` - Stop customers adding graphs. Open sessions too; saved additions are kept, not shown
 - `embed dashboard self-serve set <dashboard-id>` - Set the allowed metrics or dimensions. A list left out is kept, "" clears it; a name that cannot be offered is stored and reported with its reason - `--metrics --dimensions`
+- `embed link create` - Create a link for one customer of one dashboard; the address is shown once - `--dashboard --customer --days --name`
+- `embed link list` - List connector links, never the secret
+- `embed link revoke <link-id>` - Stop a link on its next call
 
 <!-- COMMANDS:END -->

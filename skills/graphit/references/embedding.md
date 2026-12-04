@@ -1,6 +1,8 @@
+<!-- SIZE EXEMPTION (embedding.md): per-file ceiling 8,704 chars, held by its own limit in cli/test/skill-size.test.mjs. Reviewed 2026-11-29. Connector links stay here because a link depends on the setup above it (an embed-enabled dashboard with filtered sources). The next addition to connector links moves them into their own reference. Rules: docs/knowledge/prompt-engineering/sizing/SIZING.md. -->
+
 # Embedding: dashboards inside your own app
 
-Load when the user wants a dashboard shown inside their own product or site, to their own customers, or asks about embed tokens, signing keys, customer filters or customers adding their own graphs. For named outsiders signing in by email, read `partner-share.md` instead.
+Load when the user wants a dashboard shown inside their own product or site, to their own customers, or asks about embed tokens, signing keys, customer filters, customers adding their own graphs or a connector link for a customer's own Claude. For named outsiders signing in by email, read `partner-share.md` instead.
 
 ## How it works
 
@@ -42,6 +44,14 @@ Two optional token claims (`embed dashboard snippet`):
 - `viewer`: the host's opaque id for the signed-in person, 1 to 128 characters, no spaces, never an email. Graphit keeps only a hash, not a secret: ids can be guessed. With it, a person's additions are theirs alone. Without it they belong to the whole customer, and anyone there who can add can remove any of them. A blank, too long or non-string `viewer` refuses the token.
 
 Each owner keeps up to 12 additions; a page load makes one request per addition. Known limits: an addition checks that the dashboard is still shared, not that it is still published, so use the two switches to stop it; and a change to a source's sharing reaches customers only when their cached list is replaced (a list or knowledge-base change, or a restart): a source made private can stay listed, its queries already refused.
+
+## Connector links
+
+A connector link lets one customer's own Claude read one embedded dashboard: a secret address naming one dashboard and one customer value, working for 1 to 30 days, 7 by default. The dashboard must be enabled for embedding and its sources filtered, as in Setup.
+
+- `embed link create --dashboard <id> --customer <value> [--days <n>] [--name <label>]`: terminal only; in the app, send the person to a terminal. The address is printed once and never stored. Best is that the person runs it themselves, so the address stays out of this conversation. If you run it, show it to them once and never repeat or save it. They hand it to the customer over a private channel, never a ticket or a chat. Never ask anyone to paste one back.
+- `embed link list`: each link's id, label, dashboard, customer, expiry, last-used day and state, never the address.
+- `embed link revoke <link-id>`: stops the link on its next call. A revoked link cannot be turned back on; create a new one.
 
 ## What refuses and what stops access
 
