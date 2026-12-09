@@ -9,5 +9,5 @@ Plugin commands:
 - `/graphit:onboard` - first-run setup: connect your data, or a tour of your team's workspace
 - `/graphit:doctor` - check plugin health: installed vs latest version, login status, and anything needing attention
 - `/graphit:update` - update the plugin and CLI to the latest version
-- `/graphit:login` - log in to Graphit (opens your browser)
+- `/graphit:login` - log in to Graphit (in your browser, or the desktop app's browser panel)
 - `/graphit:help` - this overview

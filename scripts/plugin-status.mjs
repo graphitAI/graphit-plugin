@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   CACHE_SCHEMA_VERSION,
   CLAUDE_PLUGIN_NAME,
+  DEFAULT_FRONTEND_ORIGIN,
   PACKAGE_NAME,
   atomicWriteJson,
   compareVersions,
@@ -268,6 +269,43 @@ export function readAuthState(creds, env = process.env) {
   };
 }
 
+// Feature #1226: the pane opens only the product's own origin or a local stack the CLI
+// itself points at; anything else (a look-alike host, plain http to the product) is out.
+function paneOriginAllowed(env) {
+  let url;
+  try {
+    url = new URL(env.GRAPHIT_FRONTEND_URL || DEFAULT_FRONTEND_ORIGIN);
+  } catch {
+    return false;
+  }
+  if (url.origin === DEFAULT_FRONTEND_ORIGIN) return true;
+  return ["http:", "https:"].includes(url.protocol) && ["localhost", "127.0.0.1"].includes(url.hostname);
+}
+
+// Feature #1226: a hint for the agent, never a finding. Present only in the Claude desktop
+// app on a normal login: token and proxy runs, cloud sessions and other hosts get nothing.
+// The agent still needs a browser-pane tool of its own, which covers SSH and unknown hosts.
+function browserBlock(host, env = process.env) {
+  if (
+    env.CLAUDE_CODE_ENTRYPOINT !== "claude-desktop" ||
+    manifestHost(host) !== "claude" ||
+    envAuthMethod(env) !== null ||
+    env.CLAUDE_CODE_REMOTE === "true" ||
+    !paneOriginAllowed(env)
+  ) {
+    return undefined;
+  }
+  const stored = tryReadJson(join(cacheRoot, "browser-choice.json"))?.choice;
+  const choice = stored === "on" || stored === "off" ? stored : "unset";
+  if (choice === "off") return { choice };
+  return {
+    choice,
+    // Over SSH the login callback listens on the remote machine, not beside the pane.
+    login_here: !env.SSH_CONNECTION && !env.SSH_CLIENT,
+    guide: join(pluginRoot, "skills", "graphit", "references", "browser-pane.md"),
+  };
+}
+
 // `host` is detectHost() of the hook payload ("claude" outside a hook); `bundle` is
 // currentBundle(). The entry computes both once and passes them in.
 async function collectStatus({ hookPayload, host, bundle }) {
@@ -412,6 +450,7 @@ async function collectStatus({ hookPayload, host, bundle }) {
     currentVersion,
     latestVersion,
     auth,
+    browser: browserBlock(host),
     metadata,
     findings,
   };

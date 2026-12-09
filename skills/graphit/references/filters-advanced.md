@@ -63,7 +63,7 @@ const top = await graphit.rank({
 
 ## graphit.dateRange(id, options) - Date Presets
 
-A headless date filter with the standard presets built in (logic only - you render the buttons or inputs). `default` is a preset id or `{ start, end }`.
+A headless date filter with the standard presets built in. `default` is a preset id or `{ start, end }`.
 
 ```js
 const dr = graphit.dateRange('date_range', { label: 'Date Range', default: 'last_30_days' })
@@ -71,7 +71,7 @@ const dr = graphit.dateRange('date_range', { label: 'Date Range', default: 'last
 
 Handle:
 - `dr.get()` returns `{ preset, start, end }` (ISO `YYYY-MM-DD`)
-- `dr.set(presetId)` (e.g. `dr.set('this_month')`); `dr.setRange(start, end)` for a custom range
+- `dr.set(presetId)` (e.g. `dr.set('this_month')`); `dr.setRange(start, end)` for a custom range (reads back as `'custom'`; label it by its dates)
 - `dr.start` / `dr.end` / `dr.preset` convenience getters; `dr.deps` (pass as `deps: dr.deps`); `dr.subscribe(cb)` (cb gets `{ preset, start, end }`)
 
 A `dateRange` registration persists to saved views exactly like a `filter`/`param`, and its `subscribe` callback restores the picker's visual state on view apply or reload (same rule as the core controls in `filters.md`).

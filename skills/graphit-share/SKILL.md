@@ -2,7 +2,7 @@
 name: graphit-share
 description: >-
   Share or publish Graphit work, edit shared Graphit dashboards, or author into a shared group. Use after Graphit routing or a direct Graphit shared-scope request. Pair with graphit-build for dashboard authoring. Read-only questions belong to graphit-explore.
-skill_version: "0.2.465"
+skill_version: "0.2.468"
 ---
 
 # Share: checks at the shared write
@@ -73,3 +73,5 @@ Report 409 (another editor), 423 (locked) and 403 (view-only) with the returned 
 If the member lacks target write grants, say which requested changes are unavailable and where the work remains. They may keep building privately or share a dashboard based entirely on already-shareable assets if authorized. Provide the unapplied plan for a steward; do not claim it was sent or granted. Report success only for effects confirmed by receipts and readback.
 
 <!-- WORKFLOW:END -->
+
+In the Claude desktop app, when plugin status returned a `browser` block with a `guide` and you have a browser-panel tool, run `dashboard edit` with `--no-open` and open its draft `url` there, as ../graphit/references/browser-pane.md says.

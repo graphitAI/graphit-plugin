@@ -8,6 +8,6 @@ allowed-tools: Bash(node:*)
 The JSON above includes `auth.logged_in` and `auth.email`, read from the local credentials file with no network call.
 
 - If `auth.logged_in` is true: tell the user they are already logged in as `auth.email`. Do not start a new login unless they explicitly want to switch accounts.
-- If `auth.logged_in` is false (or the user wants to switch accounts): run `graphit auth login` as a Bash command. It opens the user's browser for authentication and waits for them to finish (up to about two minutes). When it returns, confirm the logged-in email and organization from its output.
+- If `auth.logged_in` is false (or the user wants to switch accounts): if the JSON has a `browser` block with `login_here` true and you have a browser-panel tool, read the file its `guide` names and sign in through the panel as it says. Otherwise run `graphit auth login` as a Bash command: it opens the user's browser for authentication and waits for them to finish (up to about two minutes). When it returns, confirm the logged-in email and organization from its output.
 
 Never ask the user for a password or token in chat - authentication happens entirely in their browser.

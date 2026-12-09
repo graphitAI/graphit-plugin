@@ -12,6 +12,10 @@ export const CLAUDE_PLUGIN_NAME = "graphit";
 // Project #246: version-cache schema. Bump when the cache shape changes; older
 // caches are then treated as a miss and refetched (self-healing).
 export const CACHE_SCHEMA_VERSION = 1;
+// Feature #1226: the product's web origin, the only non-local address the desktop browser
+// pane is pointed at. A plugin bundle does not ship src/config.ts, so the default lives here
+// too; plugin-browser.test.mjs pins it to DEFAULT_FRONTEND_URL there.
+export const DEFAULT_FRONTEND_ORIGIN = "https://graphit-app.com";
 // Strict semver. The wrapper enforces the same shape (SEC-6); keep them in sync.
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 

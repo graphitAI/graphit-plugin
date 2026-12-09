@@ -2,7 +2,7 @@
 name: graphit-build
 description: >-
   Author and verify Graphit dashboard content, private or shared, and build private reports, sources and saved metrics. Pair with graphit-share for shared dependencies, draft sessions and publication. Use graphit-explore for answers without artifacts.
-skill_version: "0.2.465"
+skill_version: "0.2.468"
 ---
 
 # Build: author and verify content
@@ -68,3 +68,5 @@ For Private first, end with the private link, verification and limitations, plus
 After completing a dashboard, or when the user asks for something recurring ("every Monday", "a weekly update", "send this to the team"), offer once per session to schedule it as a report; create one only after an explicit yes.
 
 <!-- WORKFLOW:END -->
+
+In the Claude desktop app, when plugin status returned a `browser` block with a `guide` and you have a browser-panel tool, show the dashboard and run the finish check there as ../graphit/references/browser-pane.md says.

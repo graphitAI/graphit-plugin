@@ -1,3 +1,5 @@
+<!-- SIZE EXEMPTION (operations.md): per-file ceiling 8,064 chars, held by its own limit in cli/test/skill-size.test.mjs. Reviewed 2026-12-09. Session start, the version/auth 2x2 and its sign-in branches are read together at every session start, so the browser-panel branch stays beside the rows it changes. Rules: docs/knowledge/prompt-engineering/sizing/SIZING.md. -->
+
 # CLI Operations and Health
 
 Load for CLI/plugin concerns: session start, health, permission errors (403/404/423), output or local artifacts. Skip on healthy build/query turns.
@@ -8,16 +10,16 @@ Governance itself is enforced server-side by the query gateway: a governed query
 
 ## Session start
 
-Start once per session with `graphit plugin status --skill-ack --json`: it attests skill use and returns version state plus `auth` (`logged_in`, `email`; a token or proxy run adds `auth_method` and has a null `email`). Reuse an established result across workflow transitions; chain no other startup calls. Attestation is best-effort: do not loop on failure, but surface it if a later command is BLOCKED.
+Start once per session with `graphit plugin status --skill-ack --json`: it attests skill use and returns version state plus `auth` (`logged_in`, `email`; a token or proxy run adds `auth_method` and has a null `email`; the Claude desktop app may add a `browser` block). Reuse an established result across workflow transitions; chain no other startup calls. Attestation is best-effort: do not loop on failure, but surface it if a later command is BLOCKED.
 
-When a request is present, skip the greeting and put the signed-in identity in the first useful result line. With no request, greet. Token runs never `auth login` (`auth_method` `refused`: fix the secret). Apply this version/auth 2x2 in either case:
+When a request is present, skip the greeting and put the signed-in identity in the first useful result line. With no request, greet. Token and proxy runs never `auth login` and never use the browser panel (`auth_method` `refused`: fix the secret). Apply this version/auth 2x2 in either case:
 
-- Current + signed in: proceed with the request; otherwise "Hi {auth.email}, what can we do today?"
-- Current + signed out: "Let's get you signed in," then run `graphit auth login` for them, once. It opens a browser and blocks on a localhost callback (~2 min) and cannot complete in a non-interactive, headless, or sandboxed context - if it fails or cannot run, fall back to telling the user to run it themselves; never loop. Re-check, then proceed.
+- Current + signed in: proceed with the request; otherwise "Hi {auth.email}, what can we do today?" The first time the browser panel opens in a session, check that its account matches this one, as the browser-panel guide says.
+- Current + signed out: "Let's get you signed in." With a `browser` block whose `login_here` is true and a browser-panel tool, sign in through the panel as the Claude desktop app's browser-panel guide says. Otherwise run `graphit auth login` for them, once. It opens a browser and blocks on a localhost callback (~2 min) and cannot complete in a non-interactive, headless, or sandboxed context - if it fails or cannot run, fall back to telling the user to run it themselves; never loop. Re-check, then proceed.
 - Update available + signed in: "A new version is out. Update first?" Any gap counts (major, minor, or patch). On yes, update, then proceed.
 - Update available + signed out: "You're not signed in and there's a new version. Update first, then sign in?" Update, then sign in, then proceed.
 
-Updates are always a one-tap ask, never silent; auto sign-in only when the version is current. Never report ready off the version check alone - readiness means a live session. Update mechanics (which command, custom prefixes, plugin vs binary) live in install-update.md.
+Updates are always a one-tap ask, never silent; auto sign-in only when the version is current. Never report ready off the version check alone - readiness means a live session; a signed-in browser panel is not one. Update mechanics (which command, custom prefixes, plugin vs binary) live in install-update.md.
 
 If the combined call rejects `--skill-ack` as an unknown option, recover version/auth evidence once with `graphit plugin status --json`; that option failure alone is not staleness. A missing Node.js is not a stale CLI: exit 127 with "Node.js 18 or newer is required", or "node: command not found" / "'node' is not recognized" from a hook or command, means Node is missing; follow the Prerequisites in install-update.md instead of offering an update. A status call failing with "command not found" / "unknown command" means the CLI is too old: report that (include a version only if known) and offer the update via install-update.md. Network/auth failures are not version evidence. Do not report ready without live auth.
 
@@ -37,7 +39,7 @@ The CLI enforces the same permission model as the platform. Three codes:
 |---|---|---|
 | 403 | Your org role or data access profile does not allow this | All members may use the CLI. Owners/admins create connectors; admins delete them in Sources Hub. DS/KB writes need admin-granted domains. |
 | 404 | Not found, or no access | A permission 404 is uniform across a resource that does not exist, one the caller cannot see, and another org's id - deliberately indistinguishable, to prevent id enumeration (some older routes still name the missing entity). Never assume the thing is gone or tell the user it was deleted. |
-| 423 | Shared dashboard needs an active editing session | Catch one from the CLI: `graphit dashboard edit <id>` acquires the session and starts a draft; make the edits, then `graphit dashboard publish <id>` to go live (or `graphit dashboard release <id> --yes` to abandon). 409 = someone else is editing; 423 = locked; 403 = view-only. Private dashboards need no session. |
+| 423 | Shared dashboard needs an active editing session | Catch one from the CLI: `graphit dashboard edit <id>` acquires the session and starts a draft (`--no-open` when the browser panel will show it); make the edits, then `graphit dashboard publish <id>` to go live (or `graphit dashboard release <id> --yes` to abandon). 409 = someone else is editing; 423 = locked; 403 = view-only. Private dashboards need no session. |
 
 A 403 body is structured: `code` (e.g. `domain.kb_write_required`), `required_capability`, `retryable`, `next_step`. Read those fields, never the prose. `retryable: false` is a decision, not a hiccup - stop, give the user the `next_step`, and never retry, route around it, or report the write as done. A 404 carries none of those by design.
 
