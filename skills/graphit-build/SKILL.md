@@ -2,7 +2,7 @@
 name: graphit-build
 description: >-
   Author and verify Graphit dashboard content, private or shared, and build private reports, sources and saved metrics. Pair with graphit-share for shared dependencies, draft sessions and publication. Use graphit-explore for answers without artifacts.
-skill_version: "0.2.468"
+skill_version: "0.2.470"
 ---
 
 # Build: author and verify content
@@ -69,4 +69,4 @@ After completing a dashboard, or when the user asks for something recurring ("ev
 
 <!-- WORKFLOW:END -->
 
-In the Claude desktop app, when plugin status returned a `browser` block with a `guide` and you have a browser-panel tool, show the dashboard and run the finish check there as ../graphit/references/browser-pane.md says.
+In the Claude desktop app, when plugin status returned a `browser` block with a `guide` and you have a browser-panel tool, show the dashboard and run the finish check there, and show finished Knowledge Base work, as ../graphit/references/browser-pane.md says.
