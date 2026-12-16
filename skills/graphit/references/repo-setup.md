@@ -6,6 +6,8 @@ binding exists and `last_imported_sha` is null. Skip it once `last_imported_sha`
 is set: routine work follows repo-kb.md. Git providers: `github`, `bitbucket`;
 the procedure is the same, the differences are in the last table.
 
+Applying a repository and repository ownership (`kb repo apply`, `kb repo mode manual`) are turned off for now and refused. Say so first; `verify`, `bind` and `mode managed` still work.
+
 ## How to guide
 
 One step at a time. Name the state the user is in, say in one or two plain

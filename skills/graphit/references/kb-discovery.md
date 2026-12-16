@@ -41,7 +41,7 @@ Entities replace relationship assets. Topics are metadata, not roots. Synonyms a
 - `explore` accepts semantic-model, metric, or group.
 - `usage` answers dashboard placement and rule impact.
 
-A capped or empty search is not proof of absence. A summary page is also incomplete while `truncated` is true: follow `next_cursor` before declaring a gap. Report returned items against `total`; totals describe visible scope. If `migration_incomplete` is true, report an incomplete catalog instead of proposing missing assets. Summary descriptions are excerpts; full definitions remain available through `get`.
+A capped or empty search is not proof of absence. A summary page is also incomplete while `truncated` is true: follow `next_cursor` before declaring a gap. Report returned items against `total`; totals describe visible scope. Summary descriptions are excerpts; full definitions remain available through `get`.
 
 ## Governed references
 

@@ -1,12 +1,12 @@
 # Page Load: Request Graph and Readiness
 
-Load when a dashboard sends more than six requests on open (charts, option lists, bounds) or has a query feeding another (a rank feeding a series, bounds feeding a date window); when its open or Apply time is slow or measured; or when declaring readiness. `runtime.md` still owns the resolve API, the entity contract and the rate budget.
+Load whenever you build or edit a dashboard's queries, and when a dashboard has a query feeding another (a rank feeding a series, bounds feeding a date window), its open or Apply time is slow or measured, or you declare readiness. `runtime.md` still owns the resolve API, the entity contract and the rate budget.
 
-Every `graphit.resolve()` and chrome call (`cascade`, `dataBounds`, `rank`) pays a fixed server cost of up to about a second, and the SDK sends at most six at once, in call order. Load time is roughly that cost times the rounds a page waits through, so shape the request graph before tuning SQL.
+Every `graphit.resolve()` and chrome call (`cascade`, `dataBounds`, `rank`) pays a fixed server cost of up to about a second. Calls a page fires in one run (the first render, one filter change) leave as one request whose results arrive card by card. Load time is roughly that cost times the rounds a page waits through, so shape the request graph before tuning SQL. Whenever you build or edit a dashboard, also remove needless waits between its cards, even when nobody asked for speed; never change what a card shows to do it.
 
 ## The request graph
 
-- **Parallel unless the rows are needed.** Start independent queries together in one `Promise.all`. Await one query before another only when the later query's SQL or params use the earlier result. A chain of awaits whose later steps ignore earlier results turns one round into many.
+- **Fire independent cards together.** Start every card that needs no other card's rows in the same run, in one `Promise.all`, so they leave as one request. A card whose SQL or params use another card's rows waits for that card, and only for it. A chain of awaits whose later steps ignore earlier results turns one round into many.
 - **Fold a dependency when you can.** A rank that only picks the top N for a series is usually one statement: rank in a CTE and join the series to it. Keep two steps when the first result is also shown or feeds several queries; when building or re-authoring, declare the pair (`declared-queries.md`).
 - **Visible first.** Start above-the-fold charts and KPIs before option lists, bounds for secondary controls and anything below the fold; later calls wait behind earlier ones.
 - **Hidden tabs wait** until first shown (`runtime.md`, "Declare statically, execute lazily").
