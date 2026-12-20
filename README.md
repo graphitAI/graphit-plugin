@@ -2,10 +2,10 @@
 
 # Graphit CLI
 
-### If you can talk it, you can graph it.
+### Humans define the objectives. Graphit runs the analytics.
 
-The AI-Native Analytics Platform, in your terminal and your AI coding assistant.<br/>
-Connect your AI agents to business facts and rules, and turn their work into trusted insights, live dashboards and reports.
+Graphit is the Analytics Factory: the AI-native analytics platform where agents run the analytics and your team sets the metrics, rules and access.<br/>
+Use it from your terminal and your AI coding assistant.
 
 [![npm](https://img.shields.io/npm/v/@graphit/cli?color=4DB6AC&label=%40graphit%2Fcli)](https://www.npmjs.com/package/@graphit/cli)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-4DB6AC)](https://nodejs.org)

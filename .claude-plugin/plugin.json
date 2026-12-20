@@ -1,7 +1,7 @@
 {
   "name": "graphit",
-  "version": "0.2.475",
-  "description": "Build custom HTML dashboards from real data using the Graphit CLI. KB-aware queries, entity wrapping, cached data sources.",
+  "version": "0.2.476",
+  "description": "Graphit is the Analytics Factory: the AI-native analytics platform where agents run the analytics and your team sets the metrics, rules and access.",
   "author": {
     "name": "Graphit",
     "email": "support@graphit-app.com",

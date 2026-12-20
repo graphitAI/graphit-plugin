@@ -12,7 +12,7 @@
       "name": "graphit",
       "description": "Graphit is the Analytics Factory: the AI-native analytics platform where agents run the analytics and your team sets the metrics, rules and access.",
       "source": "./",
-      "version": "0.2.475",
+      "version": "0.2.476",
       "category": "data-visualization",
       "tags": [
         "bi",
