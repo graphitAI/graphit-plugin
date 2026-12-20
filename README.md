@@ -1,122 +1,194 @@
 <div align="center">
 
-# Graphit CLI
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://graphit-app.com/brand/v2/deck/graphit-logo-white.png">
+  <img alt="Graphit" src="https://graphit-app.com/brand/v2/deck/graphit-logo-black.png" width="260">
+</picture>
 
 ### Humans define the objectives. Graphit runs the analytics.
 
-Graphit is the Analytics Factory: the AI-native analytics platform where agents run the analytics and your team sets the metrics, rules and access.<br/>
-Use it from your terminal and your AI coding assistant.
+Graphit is the Analytics Factory: the AI-native analytics platform where agents run the analytics and your team sets the metrics, rules and access.
 
-[![npm](https://img.shields.io/npm/v/@graphit/cli?color=4DB6AC&label=%40graphit%2Fcli)](https://www.npmjs.com/package/@graphit/cli)
-[![node](https://img.shields.io/badge/node-%E2%89%A518-4DB6AC)](https://nodejs.org)
-[![docs](https://img.shields.io/badge/docs-graphit--app.com-222224)](https://graphit-app.com)
+[Website](https://graphit-app.com) · [Book a demo](https://graphit-app.com/book-a-demo) · [Docs](https://graphit-app.com/docs) · [npm](https://www.npmjs.com/package/@graphit/cli)
 
 </div>
 
 ---
 
-`@graphit/cli` exposes the [Graphit](https://graphit-app.com) platform as commands your AI coding assistant - **Claude Code**, **Codex** or **Cursor** - or you can drive directly: explore the governed semantic layer (the "knowledge base"), run governed queries against cached data sources or your live warehouse, and build custom HTML/SVG/CSS dashboards on a bespoke canvas.
+> **an·a·lyt·ics fac·to·ry** *noun* **:** a system of analytics where autonomous agents prepare, query, analyze and validate the data, inside a factory whose objectives, rules and acceptance criteria stay under human control
 
-It installs as a plugin/skill, so your assistant knows how to reach for Graphit on any question about your business data - even when you never say "Graphit."
+This is the Graphit plugin and CLI. Add it to **Claude Code**, **Codex** or **Cursor**, and the agent you already work with can run your analytics: answer questions, investigate changes, build live dashboards and send reports, on the knowledge and access your data team owns.
 
-## Install
+## What runs on the line
 
-**1. Install the CLI** - the `graphit` binary, needed either way (requires Node.js 18+):
+| What agents run | Ask your agent |
+|---|---|
+| **Performance monitoring**<br>Watches every KPI against the objectives your team set. | "Every morning, check ROAS by channel against our targets and post what's off in Slack." |
+| **Anomaly investigation**<br>Finds what moved, drills down and explains why. | "Installs fell in Brazil yesterday. Find out why." |
+| **A/B testing**<br>Reads every experiment against your acceptance criteria. | "Did paywall_v3 win? We ship at a 3% lift with 95% confidence." |
+| **On-demand analysis**<br>Answers anyone's question on the same knowledge. | "Why did churn rise in Q3? Make it a dashboard for finance." |
+
+## Get started
+
+You need a Graphit account ([book a demo](https://graphit-app.com/book-a-demo) if you don't have one), [Node.js](https://nodejs.org) 18 or newer, and [Git](https://git-scm.com).
+
+**1. Install the plugin**
+
+Claude Code, in the terminal, the desktop app or VS Code:
 
 ```bash
-npm install -g @graphit/cli
-graphit auth login
+claude plugin marketplace add https://github.com/graphitAI/graphit-plugin.git
+claude plugin install graphit@graphit-plugin
 ```
 
-**2. Connect it to your AI coding assistant** by installing the Graphit plugin.
+Codex:
 
-Plugin marketplace - **Claude Code**:
-
-```text
-/plugin marketplace add graphitAI/graphit-plugin
-/plugin install graphit@graphit-plugin
-```
-
-Plugin marketplace - **Codex**:
-
-```text
+```bash
 codex plugin marketplace add graphitAI/graphit-plugin
+codex plugin add graphit@graphit-plugin
 ```
 
-**Cursor** - install the Graphit plugin into Cursor's local plugins, then reload Cursor (Developer: Reload Window):
+Cursor, then reload the window:
 
 ```bash
 npx -y @graphit/cli setup --editor cursor
 ```
 
-Cursor also loads Graphit's Claude Code plugin. If that plugin is on for all projects, setup says so and installs nothing. If it is on for one project only, setup still installs and warns that Graphit loads twice in that project. Update later with `npx -y @graphit/cli setup --editor cursor --update`.
+**2. Open a new session and say**
 
-In Cursor (2.6+), query results draw as an interactive card in the chat. The plugin registers a local MCP server, `graphit-view` (`hooks/query-view-app/server.mjs`), that Cursor starts with Node. It makes no network calls of its own: it reads the results the query hook saved under `~/.graphit/query-view/` (pruned after 48 hours) and, for the lineage and KB tabs, runs the same `graphit` commands you would (through `npx -y @graphit/cli@<plugin version>` when `graphit` is not on your PATH).
+> Onboard me to Graphit
 
-**VS Code** - `graphit setup --editor vscode --project` writes the skill into the repo's `AGENTS.md`.
+Your agent signs you in and takes you to a first answer. It has to be a new session, because plugins load when a session starts. The plugin runs the CLI for you, so there is nothing else to install.
 
-Each path installs the Graphit skills so the assistant can drive the CLI on your behalf.
+## Infrastructure for autonomous agents
 
-> **Start a new session after installing the plugin.** Claude Code (and Codex) load plugin skills and commands at session start, so the Graphit skill, `/graphit`, and the `graphit` commands are not available in the session you installed from. Open a new session first - otherwise the assistant will not have the skill loaded and will improvise instead of following the guided workflow.
+Agents can only run the analytics on their own with four things in place. Graphit gives them all four.
 
-## Authenticate
+| What agents need | How Graphit does it |
+|---|---|
+| **[Managed cache layer](https://graphit-app.com/factory/data-caching)**<br>Ask more. Spend less. | Graphit runs each data source on the schedule you set and keeps a managed copy. People, agents and dashboards read the copy, so the warehouse sees a light, planned load, not every question. |
+| **[Trusted knowledge](https://graphit-app.com/factory/semantic-layer)**<br>Knowledge that keeps up with the business | Agents and dashboards ask for a metric by name, never by formula. When your team changes a definition, the next question uses the new one, and every change keeps who made it and why. |
+| **[Governed access](https://graphit-app.com/factory/access-profiles)**<br>Who knows the data shapes it. Everyone else builds on it. | The people who know the data create the knowledge. Everyone else, people and agents alike, works inside it. Enforced on the server, in the SQL, never in a prompt. |
+| **[Shared data apps](https://graphit-app.com/factory/sharing)**<br>Where people and agents meet around the data | Dashboards, reports and answers are live apps that people and agents open, discuss and build on together, so a number reads the same wherever it lands. |
+
+Runs on Snowflake and BigQuery, plus CSV and Excel files.
+
+### Dashboards your team talks around
+
+A dashboard here is not a screenshot in a thread. It is the live page the thread is about.
+
+- **The same page for everyone.** The UA lead, finance and an agent open one dashboard and read one number. Your agent can pick it up from Claude Code, Codex or Cursor and keep building.
+- **It comes to the conversation.** Schedule it to Slack channels and inboxes with a short note from an agent on what changed. With Slack connected, mention `@graphit` in the thread and ask the next question there.
+- **Nobody sees half-finished work.** Edits to a shared dashboard wait in a private draft until you publish. Partners outside the company join by email invitation.
+
+### Checked before anyone relies on it
+
+The last station in the factory is the acceptance check, against your criteria. Your team sets the objectives, rules and criteria, and Graphit runs these checks on its side, not in the agent's prompt:
+
+- **Every result says what it stands on:** governed when it is built from your definitions, verified when its SQL matches one, ad hoc when no shared definition exists yet.
+- **Your rules run inside the query.** Only people you trust with Explore access can override one. For everyone else it stays on, whatever the prompt says.
+- **Dashboards are checked on save.** An edit that adds a graph the server can't see is refused, and `graphit dashboard check` tells you before you save.
+- **Definitions can be checked like code.** Keep them in git, and `graphit kb repo verify` fails the pull request when a change doesn't hold up.
+- **A changed source doesn't slip through.** When a column your dashboards depend on changes or disappears, the last good version stays up until someone accepts the change.
+
+## Use the CLI directly
+
+For your own terminal, scripts and CI. Inside Claude Code and Cursor you don't need this: the plugin already runs the CLI, and in Claude Code a global install would be used instead of the plugin's up-to-date copy.
 
 ```bash
-graphit auth login      # Open the browser login flow
-graphit auth status     # Show the current account and org
-graphit auth logout     # Clear stored credentials
+npm install -g @graphit/cli
+graphit auth login
+
+graphit kb search revenue                          # Find the metric your team defined
+graphit ds list                                    # See the data sources you can read
+graphit dashboard export <id> --format pdf         # Save a live dashboard as a PDF
 ```
 
-For unattended runs (CI, scheduled routines), use an access token instead of a browser login. A token can only narrow your own access, and its secret is printed once:
+<details>
+<summary><b>All commands</b></summary>
 
-```bash
-graphit token scope-template > scope.json             # Your access as a scope; trim it
-graphit token create --name nightly-report --scope-file scope.json
-export GRAPHIT_TOKEN=...                              # Read from your secret store
-```
+<br>
 
-The CLI talks to `https://api.graphit-app.com` by default. Set `GRAPHIT_API_URL` to point at a different backend.
-
-TLS connections are verified against Node's bundled CA certificates, which already cover the public Graphit API. If you are behind a corporate TLS-inspecting proxy whose root certificate lives only in your operating system's trust store, set `GRAPHIT_USE_SYSTEM_CA=1` to also trust the system store. It is off by default because reading the system store is unnecessary for normal use and can crash under sandboxed agent runtimes (e.g. an editor's command sandbox on macOS, where keychain access is blocked).
-
-## Commands
-
-| Group | What it does |
-|-------|--------------|
-| `graphit auth` | Log in, check status, log out |
-| `graphit status` | Show your effective permissions per domain |
-| `graphit kb` | The semantic layer ("knowledge base"): browse it (`tree`, `search`, `get`, `explore`, `family`, `entity`, `usage`), create, update and delete semantic models, metrics, groups, rules and chart templates, apply batch edits, hide sensitive columns, and own the KB from a git repository with `kb repo` |
-| `graphit query` | Run a governed SQL query against a cached data source or a live warehouse (Snowflake / BigQuery) |
+| Command | What it does |
+|---|---|
+| `graphit kb` | The semantic layer: find, create and update models, metrics, groups and rules, or manage them from a git repository |
+| `graphit query` | Run SQL on a data source, or on the live warehouse if your access allows it |
+| `graphit ds` | Data sources: create from SQL or a file, refresh, schedule, check usage and history |
+| `graphit dashboard` | Dashboards: create, edit, check, share, publish, export, invite partners |
+| `graphit report` | Scheduled reports by email or Slack, with an optional note from an agent |
+| `graphit embed` | Show dashboards inside your own app |
+| `graphit connector` | Connections: Snowflake, BigQuery, Slack, GitHub and Bitbucket |
 | `graphit metadata` | Browse warehouse schemas, tables and columns |
-| `graphit ds` | Data sources: create from SQL or CSV/Excel, refresh, schedule, edit SQL, verify, see usage and history, delete your own private sources |
-| `graphit dashboard` | Custom dashboards: create, read, edit the HTML or a single entity, check, export to PNG/PDF, organize in folders, share, draft and publish, invite partners outside your org, delete |
-| `graphit report` | Scheduled reports: a dashboard emailed or posted to Slack on a schedule, optionally with agent commentary |
-| `graphit connector` | Connections (Snowflake, BigQuery, Slack, GitHub/Bitbucket): list, add, test. OAuth and GitHub connections are set up in the web app; removal is admin-only in the Sources Hub |
-| `graphit governance` | Query governance: conformance status, the audit log, and numeric rollup authorization per data source |
-| `graphit team` | Teams a dashboard is shared with: list, create, rename, add members, change roles |
-| `graphit token` | Access tokens for unattended runs (`GRAPHIT_TOKEN`) |
-| `graphit plugin` | Check plugin, package and skill version health |
-| `graphit setup` | Install the Graphit plugin for Cursor or the skill for VS Code, or remove legacy copied skill files |
+| `graphit governance` | Governance status and the audit log |
+| `graphit team` | The teams you share dashboards with |
+| `graphit token` | Access tokens for runs with nobody signed in |
+| `graphit status` | What you can read and change |
+| `graphit plugin` | Check that the plugin and CLI are up to date |
 
-Run any command with `--help` for its exact flags and subcommands:
+Add `--help` to any command for its options. Results print as JSON by default; `--output table` is easier to read.
+
+</details>
+
+<details>
+<summary><b>CI and scheduled agents</b></summary>
+
+<br>
+
+Use an access token instead of a browser login. A token can only narrow your own access, it lasts up to a year, and its secret is shown once.
 
 ```bash
-graphit kb create metric --help
-graphit dashboard export --help
+graphit token scope-template > scope.json          # Your access as a scope; cut it down
+graphit token create --name nightly-report --scope-file scope.json
+export GRAPHIT_TOKEN=...                           # Read it from your secret store
 ```
 
-Global `--output <json|table|styled>` controls how results print (defaults to `json`, the machine-readable form agents rely on).
+</details>
 
-## Why Graphit
+<details>
+<summary><b>Updating</b></summary>
 
-- **Governed by default.** Every query passes through a server-side governance gateway. Curated metrics and dimensions resolve through reference syntax (`{{metric:NAME}}`, `{{dim:NAME}}`). A verified rule enforces as soon as it is saved, columns marked hidden come back masked everywhere, and an ad-hoc query that bypasses the governed metrics needs a stated reason.
-- **Cached and fast.** Create a data source once and query it in milliseconds instead of hitting the live warehouse on every request.
-- **A bespoke canvas, not template tiles.** Dashboards are real, hand-authored HTML, SVG, and CSS. The CLI manages the dashboard document; the rendering runtime resolves live data and wires interactivity (filters, parameters, saved views).
-- **Retrieve to predict.** Look up a number, monitor it, diagnose why it moved, or project where it is headed - all through one governed semantic layer.
+<br>
 
-## Documentation
+In Claude Code, ask your agent to update Graphit or run `/graphit:update`, then restart. In Codex, use its plugin manager. In Cursor, run `npx -y @graphit/cli setup --editor cursor --update` and reload. A global CLI updates with `npm install -g @graphit/cli@latest`.
 
-Full docs, the complete CLI reference, and the dashboard build workflow live at **[graphit-app.com](https://graphit-app.com)**.
+</details>
+
+<details>
+<summary><b>Cursor: query cards and the local server</b></summary>
+
+<br>
+
+In Cursor 2.6 and newer, query results show as an interactive card in the chat. The plugin runs a small local MCP server for it, `graphit-view`. The server makes no network calls of its own. It reads results saved under `~/.graphit/query-view/`, which are removed after 48 hours, and runs `graphit` commands for the lineage and definitions tabs.
+
+Cursor also loads Claude Code plugins. If Graphit's Claude Code plugin is on for all your projects, setup says so and installs nothing. If it is on for one project only, setup still installs and warns you that Graphit loads twice there.
+
+</details>
+
+<details>
+<summary><b>VS Code without Claude Code</b></summary>
+
+<br>
+
+`npx -y @graphit/cli setup --editor vscode --project` writes the Graphit instructions into the repo's `AGENTS.md`.
+
+</details>
+
+<details>
+<summary><b>Corporate networks and custom servers</b></summary>
+
+<br>
+
+If a proxy inspects your TLS traffic and its certificate lives only in your operating system's trust store, set `GRAPHIT_USE_SYSTEM_CA=1`. It is off by default because reading the system store can crash inside an editor's command sandbox.
+
+The CLI talks to `https://api.graphit-app.com`. Set `GRAPHIT_API_URL` to use a different server.
+
+</details>
+
+## Help
+
+- **Something looks off:** ask your agent, or run `graphit plugin status`.
+- **Docs:** [graphit-app.com/docs](https://graphit-app.com/docs), after you sign in.
+- **Bugs and requests:** [open an issue](https://github.com/graphitAI/graphit-plugin/issues) or write to [support@graphit-app.com](mailto:support@graphit-app.com).
 
 ## License
 

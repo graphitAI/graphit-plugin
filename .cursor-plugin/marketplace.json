@@ -7,14 +7,14 @@
   },
   "metadata": {
     "description": "Graphit plugin for AI coding assistants",
-    "version": "0.2.476"
+    "version": "0.2.477"
   },
   "plugins": [
     {
       "name": "graphit",
       "description": "Graphit is the Analytics Factory: the AI-native analytics platform where agents run the analytics and your team sets the metrics, rules and access.",
       "source": "./",
-      "version": "0.2.476",
+      "version": "0.2.477",
       "category": "data-visualization",
       "tags": [
         "bi",
