@@ -56,7 +56,7 @@ No connector step. Fill the map with the team's real pieces: data sources, group
 - No team: "You're not in a team yet. An admin can add you."
 - Connectors but no data sources: skip connecting; give step 3's overview from `graphit metadata` alone (no live query), then the start line.
 - A build or share refused for permissions: say who grants it; do not retry.
-- Admins and editors can change a team's dashboards, viewers can only look. Lock a dashboard you own to make it view-only for others.
+- Admins and editors can change a team's dashboards, viewers can only look. Its creator, org owners and admins can lock a dashboard: view-only for all but the creator.
 
 ## Who you are talking to
 
