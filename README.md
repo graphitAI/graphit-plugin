@@ -169,7 +169,7 @@ Cursor also loads Claude Code plugins. If Graphit's Claude Code plugin is on for
 
 <br>
 
-`npx -y @graphit/cli setup --editor vscode --project` writes the Graphit instructions into the repo's `AGENTS.md`.
+`npx -y @graphit/cli setup --editor vscode --project` writes the Graphit instructions into the repo's `AGENTS.md` and the reference guides into `.vscode/graphit/references/`.
 
 </details>
 
