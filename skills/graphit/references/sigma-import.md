@@ -34,9 +34,9 @@ Use the import for the part that copies as written, never your own translation:
 
 ## Row security
 
-Each rule the import finds is under `row_security` in its output: the formula, the user attribute and the column it compares. Where a rule is one attribute against one column, the import prints the `graphit embed filter set` command that would limit that data source to one customer.
+Each rule the import finds is under `row_security` in its output: the formula, the user attribute and the column it compares. The import applies none: Graphit gives a person access to a data source, not to some of its rows.
 
-Never run that command on your own. It changes who sees which rows and needs an org admin signed in through the browser, and the finding is a reading of a formula, not a decision. Show the user each rule and the tables where none was found, say that finding no rule is not proof there is none, and leave the decision to an admin.
+The finding is a reading of a formula, not a decision. Show the user each rule and the tables where none was found, say that finding no rule is not proof there is none, and leave the decision about who may read the data source to an org admin.
 
 ## Show what comes in, then ask little
 

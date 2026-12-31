@@ -116,7 +116,6 @@ graphit dashboard export <id> --format pdf         # Save a live dashboard as a 
 | `graphit ds` | Data sources: create from SQL or a file, refresh, schedule, check usage and history |
 | `graphit dashboard` | Dashboards: create, edit, check, share, publish, export, invite partners |
 | `graphit report` | Scheduled reports by email or Slack, with an optional note from an agent |
-| `graphit embed` | Show dashboards inside your own app |
 | `graphit connector` | Connections: Snowflake, BigQuery, Slack, GitHub and Bitbucket |
 | `graphit metadata` | Browse warehouse schemas, tables and columns |
 | `graphit governance` | Governance status and the audit log |
